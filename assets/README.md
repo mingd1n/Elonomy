@@ -1,12 +1,12 @@
 # 3D 素材清单
 
-本批原件来自 `~/Downloads/3d-file`。整理后的副本集中在本地 `assets/source/`，下方的 `source/` 路径相对于本页所在目录。下载目录里的 Blender 安装包保留在原处。
+首批 19 个源模型来自 `~/Downloads/3d-file`，副本保存在本地 `assets/source/`。参考建模使用桌面上的五个 `physical-reference-pack-20261120` 同名前缀目录，共 60 张图片。原件与来源表保存在桌面。
 
-对照 [项目清单](../docs/PROJECT.md) 的 42 项，本批 17 个独立文件对应 15 项，另有 2 个通用参考文件，均已导入本地 `../Elonomy.blend`。现有 Blender 场景可为额外 3 项提供部件或原型，其余 24 项待补素材。个别对象的尺寸、朝向和材质仍待逐件验收。
+对照 [项目清单](../docs/PROJECT.md) 的 42 项，首批导入件覆盖 15 项，参考建模新增 13 项。Colossus、Starbase Texas、Megapack 已有场景部件或原型，另有 11 项待对应素材。
 
-在 Blender 的大纲视图展开 `Imported models`，可在 `SpaceX` 和 `Tesla` 下找到各产品。根对象属性包含 `source_file` 和 `product_id`。挂车和通用芯片放在默认隐藏的 `Reference` 集合里，可按需启用。
+打开 `../Elonomy-Reference.blend`，在 Blender 大纲里展开 `Reference pack 2026-11-20` 查看新增场区，展开 `Reference pack cameras` 找总览和局部镜头。每个参考模型的根对象属性记录 `product_id`、`reference_files` 和 `representation`。在本页 `generated/physical-reference-pack-20261120/` 目录下，GLB 文件按产品 ID 命名。
 
-作者、来源和授权标注取自 GLB 内嵌信息。仓库记录清单和组织路径，模型文件暂保留在本机。公开分享前逐项核对授权及署名。
+首批模型的作者与授权取自 GLB 内嵌信息。参考照片出处见桌面 `physical-reference-pack-20261120 4/sources.csv`。建模使用照片作观察参考，场景和 GLB 中的几何与材质由 Blender 制作。图片原件、Blender 工程和单件导出保存在本机。
 
 ## 清单对照
 
@@ -17,13 +17,13 @@
 - **Starship / Super Heavy** · `starship` · 已导入 `source/spacex/starship.glb`、`source/spacex/super_heavy.glb`。场景对象 `Starship`、`Super_Heavy`。
 - **Starship HLS** · `starship_hls` · 已导入 `source/spacex/starship_hls.stl`。场景对象 `HLS`。STL 待确认单位与材质。
 - **Starlink** · `starlink` · 已导入 `source/spacex/starlink_satellite.glb`、`source/spacex/starlink_dish.glb`。场景对象 `Starlink_Satellite`、`Starlink_Dish`。卫星用于天空，接收碟用于地面。
-- **Starlink Mobile** · `starlink_mobile` · 待补素材。地面接收碟归 Starlink，直连手机服务后续用手机和卫星示意。
-- **Starmind（太空轨算力星座）** · `starmind` · 待补素材。本地 `../AI1-space-data-center.glb` 可参考太空算力外观，具体项目对应待核实。
-- **Starbase Texas** · `starbase_texas` · 已有发射塔和发射台原型，见本地 `../Colossus-Starship.blend`。待核对与实际场址的对应关系及拆分。
-- **佛罗里达发射场** · `florida_launch_sites` · 待补素材。
-- **Starbase Louisiana** · `starbase_louisiana` · 待补素材。
-- **Bastrop 燃气轮机叶片铸造厂** · `bastrop_turbine_foundry` · 待补素材。
-- **Terafab（TeraFab）** · `terafab` · 待补素材。
+- **Starlink Mobile** · `starlink_mobile` · 已摆入 `Starlink_Mobile`。参考 01 的实物叠装照片与部署示意，建了扁平通信卫星及太阳翼。
+- **Starmind（太空轨算力星座）** · `starmind` · 已摆入 `Starmind_AI1`。参考 02 的渲染，保留蓝色双翼和银色竖向散热片。
+- **Starbase Texas** · `starbase_texas` · 已有发射台原型，按补充组 20 加了 Pad 2 塔侧的检修平台、扶栏和管线。
+- **佛罗里达发射场** · `florida_launch_sites` · 已摆入 `Florida_Launch_Sites`，参考 03。LC‑39A 使用照片中的发射塔与机库特征，SLC‑37 按概念图呈现双塔、圆形平台和岸边场地。
+- **Starbase Louisiana** · `starbase_louisiana` · 已摆入 `Starbase_Louisiana`。参考 04，做成 Pecan Island 湿地、海湾和标注的场址示意。
+- **Bastrop 燃气轮机叶片铸造厂** · `bastrop_turbine_foundry` · 待补素材。参考 05 只有 Bastrop 园区替代图。
+- **Terafab（TeraFab）** · `terafab` · 已摆入 `Terafab`。按参考 06 的概念图搭建双翼、中央轴线、连续金属屋面和带状窗。
 
 ### 2. Tesla（14 项）
 
@@ -32,25 +32,25 @@
 - **Cybertruck** · `cybertruck` · 已导入 `source/tesla/cybertruck.glb`。场景对象 `Cybertruck`。
 - **Semi** · `semi` · 已导入 `source/tesla/semi.glb`。场景对象 `Semi`。配套挂车在通用参考区。
 - **Cybercab** · `cybercab` · 已导入 `source/tesla/cybercab.glb`。场景对象 `Cybercab`。
-- **Robovan** · `robovan` · 待补素材。
+- **Robovan** · `robovan` · 已摆入 `Tesla_Robovan`。参考 07，做了银色一体车身、黑色车门和玻璃带、裙板与前后横向灯带。
 - **Roadster** · `roadster` · 已导入 `source/tesla/roadster.glb`。场景对象 `Roadster`。
-- **Full Self-Driving (Supervised)** · `fsd_supervised` · 待补素材。
+- **Full Self-Driving (Supervised)** · `fsd_supervised` · 已摆入 `Tesla_FSD_Camera`。参考 08，把车载摄像头做成硬件展件。
 - **Optimus** · `optimus` · 已导入 `source/tesla/optimus.glb`。场景对象 `Optimus`。
 - **Powerwall** · `powerwall` · 已导入 `source/tesla/powerwall_2.glb`。场景对象 `Powerwall`。
 - **Megapack** · `megapack` · 已有储能柜场景部件，见本地 `../Colossus-Starship.blend`。待拆分和核对外形。
-- **Tesla Solar / Solar Roof** · `tesla_solar` · 待补素材。
+- **Tesla Solar / Solar Roof** · `tesla_solar` · 已摆入 `Tesla_Solar_Roof`。参考 09 的住宅实拍，建了多坡屋顶、分片光伏瓦和侧面太阳能板。
 - **超级充电网络** · `supercharger` · 已导入 `source/tesla/supercharger.glb`。场景对象 `Supercharger`。
 - **超级工厂（Gigafactory）** · `gigafactory` · 已导入 `source/tesla/gigafactory_austin.glb`。场景对象 `Gigafactory`。
 
 ### 3. AI 芯片（3 项）
 
-- **AI5** · `ai5` · 待补素材。可参考 `source/reference/generic_ai_chip.glb`，具体型号仍待补。
+- **AI5** · `ai5` · 已摆入 `Tesla_AI5`。参考 10 的封装照片，做成可近看的放大展件，包含金属环框、蓝色基板和成排封装元件。
 - **AI6** · `ai6` · 待补素材。可参考 `source/reference/generic_ai_chip.glb`，具体型号仍待补。
 - **AI7** · `ai7` · 待补素材。可参考 `source/reference/generic_ai_chip.glb`，具体型号仍待补。
 
 ### 4. xAI（6 项）
 
-- **Colossus** · `colossus` · 已有 Blender 楼体细化稿，见本地 `../Colossus-Starship.blend`。待单件导出。
+- **Colossus** · `colossus` · 已有楼体细化稿。按补充组 22 在当前文件加了 `Colossus_Interior` 机柜通道，含双排机柜、顶部桥架和维护灯。
 - **Grok** · `grok` · 待补素材。
 - **Grok Imagine** · `grok_imagine` · 待补素材。
 - **Grok Bot** · `grok_bot` · 待补素材。
@@ -59,15 +59,15 @@
 
 ### 5. Neuralink（4 项）
 
-- **Telepathy（N1）** · `telepathy_n1` · 待补素材。
+- **Telepathy（N1）** · `telepathy_n1` · 已摆入 `Neuralink_N1`。参考 13 的手持实物与爆炸图，展示封装外观和分层展件。
 - **VOICE** · `neuralink_voice` · 待补素材。
 - **Blindsight** · `blindsight` · 待补素材。
-- **R1 机器人辅助手术系统** · `neuralink_r1` · 待补素材。
+- **R1 机器人辅助手术系统** · `neuralink_r1` · 已摆入 `Neuralink_R1`。参考 16 的整机与机头照片，建了外壳、凹入式机头和侧面软管。
 
 ### 6. The Boring Company（2 项）
 
-- **Loop** · `boring_loop` · 待补素材。
-- **Prufrock** · `prufrock` · 待补素材。
+- **Loop** · `boring_loop` · 已摆入 `Boring_Loop`。参考 17 的隧道与 LVCC 站，用实际下挖剖面表现下坡入口、双洞、线灯和站厅。车流示意复用已有 Model 3，车辆保持独立。
+- **Prufrock** · `prufrock` · 已摆入 `Prufrock_4`。参考 18 的 Prufrock 4 侧视图和刀盘近照，搭了白色分段盾体、钢制刀盘和运输支座，刀盘细部为展示性建模。
 
 ### 7. X（1 项）
 

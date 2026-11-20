@@ -6,7 +6,7 @@
 
 ## 当前进度
 
-本地 Blender 写实场景在 `Elonomy-Realism.blend`，内有街景、发射区和地图总览三台透视相机。首批 19 个模型的导入底稿是 `Elonomy.blend`，源文件在 `assets/source/`。下一步继续验收模型和材质，补齐缺项。
+当前本地 Blender 场景是 `Elonomy-Reference.blend`。以写实稿为底图，依据桌面参考包新增 13 个展件或场区，包括 Robovan、Terafab、Loop 地下剖面和 Neuralink 展区。旧写实稿在 `Elonomy-Realism.blend`。对象名、原图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
 
 ## 项目入口
 

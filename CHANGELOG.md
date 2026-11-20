@@ -2,6 +2,14 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-11-20 · 按实体参考包补齐一批 Blender 展件
+
+- **输入**：桌面五个 `physical-reference-pack-20261120` 同名前缀目录中的 60 张照片、产品渲染和概念图。本地底稿为 `Elonomy-Realism.blend`。参考图出处与授权标注见包内 `sources.csv`。
+- **完成**：在 `Elonomy-Reference.blend` 新增 13 项并绑定产品 ID。扩建园区道路和沿岸地形，完成 Loop 下坡入口、隧道剖面与站厅，补了 Colossus 机柜通道和 Starbase Texas 塔侧检修平台。Terafab、SLC‑37、Starbase Louisiana 分别按参考包中的概念图或场址图呈现。FSD 使用车载摄像头展件。
+- **导出**：13 个单件 GLB 位于本地 `assets/generated/physical-reference-pack-20261120/`，文件名与产品 ID 一致。预览在本地 `assets/previews/physical-reference-pack-20261120/`。原图用来观察轮廓和材质。
+- **验证**：渲染检查总览、车身、发射场、轨道展件、地下剖面和机柜等 16 个镜头，修整道路、海岸和车门边线。重新打开保存的场景，核对 13 个根节点、原有模型和已打包图片。检查 13 个 GLB 的几何及产品 ID。
+- **留待后续**：Bastrop 铸造厂、AI6、AI7、VOICE、Blindsight、四个 Grok 软件项、Cursor 和 X 暂缺对应参考。已有 Megapack 仍可在原场景中查看。
+
 ## 2026-11-20 · 搭建写实地面与透视镜头
 
 - **输入与输出**：以本地 `Elonomy.blend` 为基础另存 `Elonomy-Realism.blend`。
