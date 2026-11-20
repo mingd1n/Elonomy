@@ -6,7 +6,7 @@
 
 ## 当前进度
 
-本地 Blender 项目文件 `Elonomy.blend` 已导入首批 19 个模型文件。17 个模型已初步分区摆放，两个通用件在 `Reference` 集合里。源文件在 `assets/source/`，Colossus 和发射场细化底稿在 `Colossus-Starship.blend`。下一步是逐件验收并补齐缺项。
+本地 Blender 写实场景在 `Elonomy-Realism.blend`，内有街景、发射区和地图总览三台透视相机。首批 19 个模型的导入底稿是 `Elonomy.blend`，源文件在 `assets/source/`。下一步继续验收模型和材质，补齐缺项。
 
 ## 项目入口
 
