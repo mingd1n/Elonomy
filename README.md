@@ -6,11 +6,11 @@
 
 ## 当前进度
 
-打开本地 `Elonomy-Overview.blend` 即可看到园区全景。Terafab 的四条长翼沿北缘展开，四个展示工位统一塔架和底座的尺寸。南侧是放大后的车队与停车场，东侧灰色场坪上是 Prufrock，月球在 HLS 和卫星附近。草地、黑色道路和灰色水泥坪共用一张有土层厚度的地表网格。
+打开本地 `Elonomy-Lunar.blend` 即可看到横屏总览。白色 HLS 已着陆在放大的月球上，轨道展件沿园区上方排开。Loop 在 Prufrock 南侧的河岸，沿接入车道可到达隧道剖面。三座厂房抬高并加入屋顶标识，星舰使用塔架，Falcon 火箭在地面展示。
 
-总览、车队、Terafab、发射区和发射塔近景保存在本地 `assets/previews/overview-refinement-20261120/`。对象名、参考图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
+总览、月面着陆、河岸 Loop 和三座厂房的近景保存在本地 `assets/previews/lunar-landing-20261121/`。对象名、参考图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
 
-本地 `Elonomy-Ground.blend` 保留上版地皮场景，`Elonomy-Industry.blend` 保留厂房重做稿，`Elonomy-Campus.blend` 是浅色试稿。
+本地 `Elonomy-Overview.blend` 是上一版总览，`Elonomy-Ground.blend` 是地皮场景，`Elonomy-Industry.blend` 和 `Elonomy-Campus.blend` 分别记录厂房重做与浅色园区试稿。
 
 ## 项目入口
 
