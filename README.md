@@ -6,7 +6,7 @@
 
 ## 当前进度
 
-首批 19 个模型文件已按项目名称和用途整理到本地 `assets/source/`。已有白底剖面的场景方向，以及本地 Blender 细化稿 `Colossus-Starship.blend`。下一步是验收现有模型并补齐缺项。
+本地 Blender 项目文件 `Elonomy.blend` 已导入首批 19 个模型文件。17 个模型已初步分区摆放，两个通用件在 `Reference` 集合里。源文件在 `assets/source/`，Colossus 和发射场细化底稿在 `Colossus-Starship.blend`。下一步是逐件验收并补齐缺项。
 
 ## 项目入口
 

@@ -2,7 +2,9 @@
 
 本批原件来自 `~/Downloads/3d-file`。整理后的副本集中在本地 `assets/source/`，下方的 `source/` 路径相对于本页所在目录。下载目录里的 Blender 安装包保留在原处。
 
-对照 [项目清单](../docs/PROJECT.md) 的 42 项，本批 17 个独立文件对应 15 项，另有 2 个通用参考文件。现有 Blender 场景可为额外 3 项提供部件或原型，其余 24 项待补素材。导入、比例和视觉验收留到下一阶段。
+对照 [项目清单](../docs/PROJECT.md) 的 42 项，本批 17 个独立文件对应 15 项，另有 2 个通用参考文件，均已导入本地 `../Elonomy.blend`。现有 Blender 场景可为额外 3 项提供部件或原型，其余 24 项待补素材。个别对象的尺寸、朝向和材质仍待逐件验收。
+
+在 Blender 的大纲视图展开 `Imported models`，可在 `SpaceX` 和 `Tesla` 下找到各产品。根对象属性包含 `source_file` 和 `product_id`。挂车和通用芯片放在默认隐藏的 `Reference` 集合里，可按需启用。
 
 作者、来源和授权标注取自 GLB 内嵌信息。仓库记录清单和组织路径，模型文件暂保留在本机。公开分享前逐项核对授权及署名。
 
@@ -10,11 +12,11 @@
 
 ### 1. SpaceX（12 项）
 
-- **Falcon 9** · `falcon_9` · 已收到 `source/spacex/falcon_9_block_5.glb`。
-- **Falcon Heavy** · `falcon_heavy` · 已收到 `source/spacex/falcon_heavy.glb`。
-- **Starship / Super Heavy** · `starship` · 已收到 `source/spacex/starship.glb`、`source/spacex/super_heavy.glb`。
-- **Starship HLS** · `starship_hls` · 已收到 `source/spacex/starship_hls.stl`。STL 待确认单位与材质。
-- **Starlink** · `starlink` · 已收到 `source/spacex/starlink_satellite.glb`、`source/spacex/starlink_dish.glb`。卫星用于天空，接收碟用于地面。
+- **Falcon 9** · `falcon_9` · 已导入 `source/spacex/falcon_9_block_5.glb`。场景对象 `Falcon_9`。
+- **Falcon Heavy** · `falcon_heavy` · 已导入 `source/spacex/falcon_heavy.glb`。场景对象 `Falcon_Heavy`。
+- **Starship / Super Heavy** · `starship` · 已导入 `source/spacex/starship.glb`、`source/spacex/super_heavy.glb`。场景对象 `Starship`、`Super_Heavy`。
+- **Starship HLS** · `starship_hls` · 已导入 `source/spacex/starship_hls.stl`。场景对象 `HLS`。STL 待确认单位与材质。
+- **Starlink** · `starlink` · 已导入 `source/spacex/starlink_satellite.glb`、`source/spacex/starlink_dish.glb`。场景对象 `Starlink_Satellite`、`Starlink_Dish`。卫星用于天空，接收碟用于地面。
 - **Starlink Mobile** · `starlink_mobile` · 待补素材。地面接收碟归 Starlink，直连手机服务后续用手机和卫星示意。
 - **Starmind（太空轨算力星座）** · `starmind` · 待补素材。本地 `../AI1-space-data-center.glb` 可参考太空算力外观，具体项目对应待核实。
 - **Starbase Texas** · `starbase_texas` · 已有发射塔和发射台原型，见本地 `../Colossus-Starship.blend`。待核对与实际场址的对应关系及拆分。
@@ -25,20 +27,20 @@
 
 ### 2. Tesla（14 项）
 
-- **Model 3** · `model_3` · 已收到 `source/tesla/model_3.glb`。
-- **Model Y** · `model_y` · 已收到 `source/tesla/model_y_performance.glb`。源文件内标注 CC-BY-NC-4.0。
-- **Cybertruck** · `cybertruck` · 已收到 `source/tesla/cybertruck.glb`。
-- **Semi** · `semi` · 已收到 `source/tesla/semi.glb`。配套挂车在通用参考区。
-- **Cybercab** · `cybercab` · 已收到 `source/tesla/cybercab.glb`。
+- **Model 3** · `model_3` · 已导入 `source/tesla/model_3.glb`。场景对象 `Model_3`。
+- **Model Y** · `model_y` · 已导入 `source/tesla/model_y_performance.glb`。场景对象 `Model_Y`。源文件内标注 CC-BY-NC-4.0。
+- **Cybertruck** · `cybertruck` · 已导入 `source/tesla/cybertruck.glb`。场景对象 `Cybertruck`。
+- **Semi** · `semi` · 已导入 `source/tesla/semi.glb`。场景对象 `Semi`。配套挂车在通用参考区。
+- **Cybercab** · `cybercab` · 已导入 `source/tesla/cybercab.glb`。场景对象 `Cybercab`。
 - **Robovan** · `robovan` · 待补素材。
-- **Roadster** · `roadster` · 已收到 `source/tesla/roadster.glb`。
+- **Roadster** · `roadster` · 已导入 `source/tesla/roadster.glb`。场景对象 `Roadster`。
 - **Full Self-Driving (Supervised)** · `fsd_supervised` · 待补素材。
-- **Optimus** · `optimus` · 已收到 `source/tesla/optimus.glb`。
-- **Powerwall** · `powerwall` · 已收到 `source/tesla/powerwall_2.glb`。
+- **Optimus** · `optimus` · 已导入 `source/tesla/optimus.glb`。场景对象 `Optimus`。
+- **Powerwall** · `powerwall` · 已导入 `source/tesla/powerwall_2.glb`。场景对象 `Powerwall`。
 - **Megapack** · `megapack` · 已有储能柜场景部件，见本地 `../Colossus-Starship.blend`。待拆分和核对外形。
 - **Tesla Solar / Solar Roof** · `tesla_solar` · 待补素材。
-- **超级充电网络** · `supercharger` · 已收到 `source/tesla/supercharger.glb`。
-- **超级工厂（Gigafactory）** · `gigafactory` · 已收到 `source/tesla/gigafactory_austin.glb`。
+- **超级充电网络** · `supercharger` · 已导入 `source/tesla/supercharger.glb`。场景对象 `Supercharger`。
+- **超级工厂（Gigafactory）** · `gigafactory` · 已导入 `source/tesla/gigafactory_austin.glb`。场景对象 `Gigafactory`。
 
 ### 3. AI 芯片（3 项）
 
