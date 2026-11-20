@@ -6,9 +6,11 @@
 
 ## 当前进度
 
-当前本地 Blender 场景是 `Elonomy-Ground.blend`。园区坐落在有土层厚度的地皮上，草地、黑色道路和灰色水泥坪共用一张地表网格。默认镜头可同时看到地皮、厂房、发射区和小月球。另有车队与太阳能近景、Loop 与盾构机近景。对象名、原图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
+打开本地 `Elonomy-Overview.blend` 即可看到园区全景。Terafab 的四条长翼沿北缘展开，四个展示工位统一塔架和底座的尺寸。南侧是放大后的车队与停车场，东侧灰色场坪上是 Prufrock，月球在 HLS 和卫星附近。草地、黑色道路和灰色水泥坪共用一张有土层厚度的地表网格。
 
-本地 `Elonomy-Industry.blend` 保留厂房重做稿，`Elonomy-Campus.blend` 是使用车队区验证配色的浅色试稿。
+总览、车队、Terafab、发射区和发射塔近景保存在本地 `assets/previews/overview-refinement-20261120/`。对象名、参考图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
+
+本地 `Elonomy-Ground.blend` 保留上版地皮场景，`Elonomy-Industry.blend` 保留厂房重做稿，`Elonomy-Campus.blend` 是浅色试稿。
 
 ## 项目入口
 

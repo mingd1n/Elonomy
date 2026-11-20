@@ -2,6 +2,13 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-11-20 · 放大车队并统一发射工位，重做 Terafab 北侧厂区
+
+- 从 Blender 中的 `Elonomy-Ground.blend` 保存副本后制作本地 `Elonomy-Overview.blend`。造型参考本轮对话附带的发射塔照片与 Terafab 航拍概念图。参考原图的再分发授权待核对。
+- 七辆车等比放大两倍，停车场和充电展位按新比例重排。Prufrock 放大两倍，沿 X、Y 正向移至原地皮东侧灰色场坪，模型外接框中心约为 (486, 34)。月球等比放大 25%。
+- Terafab 沿园区北缘展开四条长翼、十字中轴与两端外扩大厅。Texas Pad 2、LC‑39A、SLC‑37 A 与 SLC‑37 B 共用钢桁架塔和 64 × 49 场景单位的底座。塔架参考照片加上交叉支撑、逐层平台与外伸悬臂。尺寸是地图展示规格。
+- 在原地皮边界内重接车道并检查封闭地表网格。重新打开 Blender 工程，核对展件缩放、四个工位的共享模型和默认镜头边界。总览、车队、Terafab、发射区和塔架近景在本地 `assets/previews/overview-refinement-20261120/`。核对 Terafab、得州和佛州发射场、月球四个 GLB 的网格与产品 ID，文件在本地 `assets/generated/overview-refinement-20261120/`。芯片展件留待后续。
+
 ## 2026-11-20 · 用整体地皮解决地面叠面并放大展品
 
 - **输入与输出**：从本地 `Elonomy-Compact.blend` 场景另存 `Elonomy-Ground.blend`。总览、车辆及太阳能、Loop 及盾构机渲染位于 `assets/previews/ground-shell-20261120/`。

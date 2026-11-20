@@ -4,7 +4,7 @@
 
 对照 [项目清单](../docs/PROJECT.md) 的 42 项，首批导入件覆盖 15 项，参考建模新增 13 项。Colossus 有独立外观和机柜通道，Starbase Texas 和 Megapack 有场景部件或原型，另有 11 项待对应素材。
 
-打开 `../Elonomy-Ground.blend` 查看园区总览、车队与太阳能近景、Loop 与盾构机近景，镜头在 `Ground shell camera views`。Colossus 屋顶和厂房近景在 `Industrial building cameras`。单件 GLB 按产品 ID 命名，厂房在 `generated/industrial-refinement-20261120/`，参考包展件在 `generated/physical-reference-pack-20261120/`。展示比例和场区排布保存在 Blender 场景。
+打开 `../Elonomy-Overview.blend`，在 `Compact overview cameras` 查看总览、车队、Terafab 和发射工位。Colossus 屋顶和工业建筑近景在 `Industrial building cameras`。新版 Terafab、得州和佛州发射场、月球的 GLB 位于 `generated/overview-refinement-20261120/`，其余厂房细化稿和参考包展件分别位于 `generated/industrial-refinement-20261120/`、`generated/physical-reference-pack-20261120/`。单件 GLB 按产品 ID 命名。厂区摆位以 Blender 场景为准。
 
 首批模型的作者与授权取自 GLB 内嵌信息。参考照片出处见桌面 `physical-reference-pack-20261120 4/sources.csv`。建模使用照片作观察参考，场景和 GLB 中的几何与材质由 Blender 制作。图片原件、Blender 工程和单件导出保存在本机。
 
@@ -19,11 +19,11 @@
 - **Starlink** · `starlink` · 已导入 `source/spacex/starlink_satellite.glb`、`source/spacex/starlink_dish.glb`。场景对象 `Starlink_Satellite`、`Starlink_Dish`。卫星用于天空，接收碟用于地面。
 - **Starlink Mobile** · `starlink_mobile` · 已摆入 `Starlink_Mobile`。参考 01 的实物叠装照片与部署示意，建了扁平通信卫星及太阳翼。
 - **Starmind（太空轨算力星座）** · `starmind` · 已摆入 `Starmind_AI1`。参考 02 的渲染，保留蓝色双翼和银色竖向散热片。
-- **Starbase Texas** · `starbase_texas` · 已有发射台原型，按补充组 20 加了 Pad 2 塔侧的检修平台、扶栏和管线。
-- **佛罗里达发射场** · `florida_launch_sites` · 已摆入 `Florida_Launch_Sites`，参考 03。LC‑39A 使用照片中的发射塔与机库特征，SLC‑37 按概念图呈现双塔、圆形平台和岸边场地。
+- **Starbase Texas** · `starbase_texas` · 已摆入 `Starbase_Texas`。Pad 2 按本轮第一张照片表现开放式钢桁架、悬臂与分层平台。塔架和混凝土底座与佛州工位使用同一展示模型。
+- **佛罗里达发射场** · `florida_launch_sites` · 已摆入 `Florida_Launch_Sites`。LC‑39A 展示 Falcon 9 和机库，SLC‑37 展示两个工位。三个底座和塔架与 Texas Pad 2 共享几何。
 - **Starbase Louisiana** · `starbase_louisiana` · 已摆入 `Starbase_Louisiana`。参考 04，做成 Pecan Island 湿地、海湾和标注的场址示意。
 - **Bastrop 燃气轮机叶片铸造厂** · `bastrop_turbine_foundry` · 待补素材。参考 05 只有 Bastrop 园区替代图。
-- **Terafab（TeraFab）** · `terafab` · 已摆入 `Terafab`。按参考 06 的概念图搭建双翼。新版保留原占地，主体从 10.1 抬至 16.5 个场景单位，并补了纵向屋面接缝和采光带。
+- **Terafab（TeraFab）** · `terafab` · 已摆入 `Terafab`。按本轮第二张航拍概念参考图重做四条长翼、十字中轴、两端外扩大厅和屋面设备，沿北缘集中展示。
 
 ### 2. Tesla（14 项）
 
@@ -67,7 +67,7 @@
 ### 6. The Boring Company（2 项）
 
 - **Loop** · `boring_loop` · 已摆入 `Boring_Loop`。参考 17 的隧道与 LVCC 站，用实际下挖剖面表现下坡入口、双洞、线灯和站厅。车流示意复用已有 Model 3，车辆保持独立。
-- **Prufrock** · `prufrock` · 已摆入 `Prufrock_4`。参考 18 的 Prufrock 4 侧视图和刀盘近照，搭了白色分段盾体、钢制刀盘和运输支座，刀盘细部为展示性建模。
+- **Prufrock** · `prufrock` · 已摆入 `Prufrock_4`。参考 18 的侧视图和刀盘近照，搭了白色分段盾体、钢制刀盘和运输支座。现版再放大两倍，落在 `Gravel terrain` 东侧的灰色场坪。
 
 ### 7. X（1 项）
 
@@ -80,7 +80,7 @@
 
 ## 场景地标
 
-- 小月球 `Moon` 位于 HLS 和卫星附近，模型带环形山起伏。单件导出为 `generated/ground-shell-20261120/moon.glb`。
+- 月球 `Moon` 位于 HLS 和卫星附近，模型带环形山起伏，展示尺寸比上版大 25%。单件导出为 `generated/overview-refinement-20261120/moon.glb`。
 
 ## 原文件名与来源标注
 
