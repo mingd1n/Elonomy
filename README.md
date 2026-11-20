@@ -6,7 +6,7 @@
 
 ## 当前进度
 
-当前本地 Blender 场景是 `Elonomy-Compact.blend`。从 Colossus 向北、向西和向东北组织厂房与发射区，用黑色车道、绿化带和装卸坪连接。默认镜头可同时看到三座厂房和发射区。对象名、原图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
+当前本地 Blender 场景是 `Elonomy-Ground.blend`。园区坐落在有土层厚度的地皮上，草地、黑色道路和灰色水泥坪共用一张地表网格。默认镜头可同时看到地皮、厂房、发射区和小月球。另有车队与太阳能近景、Loop 与盾构机近景。对象名、原图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
 
 本地 `Elonomy-Industry.blend` 保留厂房重做稿，`Elonomy-Campus.blend` 是使用车队区验证配色的浅色试稿。
 

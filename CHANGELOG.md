@@ -2,6 +2,13 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-11-20 · 用整体地皮解决地面叠面并放大展品
+
+- **输入与输出**：从本地 `Elonomy-Compact.blend` 场景另存 `Elonomy-Ground.blend`。总览、车辆及太阳能、Loop 及盾构机渲染位于 `assets/previews/ground-shell-20261120/`。
+- **地面**：把主草地、道路、标线和设备场坪合进同一个有厚度的地皮网格。地表标高 1.72，地皮约厚 22 个场景单位。Colossus 和 Gigafactory 采用统一灰水泥坪，车道黑色。去掉旧地基照片层的显示，收窄视口近远裁切范围。
+- **尺度与位置**：车辆、Optimus、Neuralink 展件、充电柱、Powerwall、FSD、太阳能屋和 Prufrock 等比放大 3.2 倍。Loop 放大 1.35 倍，按新比例在南侧地皮挖出剖面。太阳能屋在西南绿化地块，Prufrock 在剖面右侧。月球在 HLS 与卫星附近，单件 GLB 位于 `assets/generated/ground-shell-20261120/moon.glb`。
+- **验证**：核对地皮的封闭边、地表分区和展品比例。渲染总览、两个转动角度和两张近景，检查路面与标线。重新打开本地工程，确认视口裁切设置和月球同框。
+
 ## 2026-11-20 · 收紧园区布局并重布黑色道路
 
 - **输入与输出**：在本地 `Elonomy-Campus.blend` 的基础上另存 `Elonomy-Compact.blend`。总览和街景预览位于 `assets/previews/compact-campus-20261120/`。

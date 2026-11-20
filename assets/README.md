@@ -4,7 +4,7 @@
 
 对照 [项目清单](../docs/PROJECT.md) 的 42 项，首批导入件覆盖 15 项，参考建模新增 13 项。Colossus 有独立外观和机柜通道，Starbase Texas 和 Megapack 有场景部件或原型，另有 11 项待对应素材。
 
-打开 `../Elonomy-Compact.blend` 查看园区总览，Colossus 屋顶和厂房近景在 `Industrial building cameras`。参考包展件在 `Reference pack 2026-11-20` 集合，镜头在 `Reference pack cameras`。单件 GLB 按产品 ID 命名，厂房几何在 `generated/industrial-refinement-20261120/`，上一批在 `generated/physical-reference-pack-20261120/`。本轮颜色及场区排布保存在 Blender 场景里。
+打开 `../Elonomy-Ground.blend` 查看园区总览、车队与太阳能近景、Loop 与盾构机近景，镜头在 `Ground shell camera views`。Colossus 屋顶和厂房近景在 `Industrial building cameras`。单件 GLB 按产品 ID 命名，厂房在 `generated/industrial-refinement-20261120/`，参考包展件在 `generated/physical-reference-pack-20261120/`。展示比例和场区排布保存在 Blender 场景。
 
 首批模型的作者与授权取自 GLB 内嵌信息。参考照片出处见桌面 `physical-reference-pack-20261120 4/sources.csv`。建模使用照片作观察参考，场景和 GLB 中的几何与材质由 Blender 制作。图片原件、Blender 工程和单件导出保存在本机。
 
@@ -77,6 +77,10 @@
 
 - `source/reference/container_trailer.glb` 是集装箱挂车，可作为 Semi 的配套参考。
 - `source/reference/generic_ai_chip.glb` 是通用芯片外形，可用于芯片展区视觉参考。
+
+## 场景地标
+
+- 小月球 `Moon` 位于 HLS 和卫星附近，模型带环形山起伏。单件导出为 `generated/ground-shell-20261120/moon.glb`。
 
 ## 原文件名与来源标注
 
