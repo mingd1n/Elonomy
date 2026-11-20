@@ -6,10 +6,11 @@
 
 ## 当前进度
 
-本阶段整理地图范围、42 项首批清单、素材接收规则和 Git 交接流程。已有白底剖面的场景方向，以及本地 Blender 细化稿 `Colossus-Starship.blend`。接下来由项目发起人提供 3D 文件或参考图，逐项验收后摆入地图。
+首批 19 个模型文件已按项目名称和用途整理到本地 `assets/source/`。已有白底剖面的场景方向，以及本地 Blender 细化稿 `Colossus-Starship.blend`。下一步是验收现有模型并补齐缺项。
 
 ## 项目入口
 
 - [项目规范和 42 项清单](docs/PROJECT.md)涵盖地面、地下和天空布局，以及素材和动态卡片的约定。
+- [3D 素材清单](assets/README.md)记录每项的文件、原名、来源标注和待补状态。
 - [AGENTS.md](AGENTS.md)记录开工、验收、提交和交接规则。
 - [CHANGELOG.md](CHANGELOG.md)记录每一步做了什么、怎么验证和接下来做什么。Git 提交历史保留对应变更。
