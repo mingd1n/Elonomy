@@ -6,11 +6,11 @@
 
 ## 当前进度
 
-打开本地 `Elonomy-Lunar.blend` 即可看到横屏总览。白色 HLS 已着陆在放大的月球上，轨道展件沿园区上方排开。Loop 在 Prufrock 南侧的河岸，沿接入车道可到达隧道剖面。三座厂房抬高并加入屋顶标识，星舰使用塔架，Falcon 火箭在地面展示。
+打开本地 `Elonomy-Centered.blend` 即可看到横屏总览。月球、月面 HLS、星舰和卫星向画面中央收拢，七辆车、停车场与充电区放大后布置在南侧前景。Loop 沿河岸向正 Y 移动，接入车道通往隧道剖面。
 
-总览、月面着陆、河岸 Loop 和三座厂房的近景保存在本地 `assets/previews/lunar-landing-20261121/`。对象名、参考图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
+总览、车队与充电区、空中展件、月面着陆及河岸 Loop 的近景在本地 `assets/previews/centered-layout-20261121/`。对象名、参考图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
 
-本地 `Elonomy-Overview.blend` 是上一版总览，`Elonomy-Ground.blend` 是地皮场景，`Elonomy-Industry.blend` 和 `Elonomy-Campus.blend` 分别记录厂房重做与浅色园区试稿。
+本地 `Elonomy-Lunar.blend` 是上一版月面着陆与厂房屋顶场景。此前的总览、地皮和厂房试稿见 [工作日志](CHANGELOG.md)。
 
 ## 项目入口
 

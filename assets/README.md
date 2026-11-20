@@ -4,7 +4,7 @@
 
 对照 [项目清单](../docs/PROJECT.md) 的 42 项，首批导入件覆盖 15 项，参考建模新增 13 项。Colossus 有独立外观和机柜通道，Starbase Texas 和 Megapack 有场景部件或原型，另有 11 项待对应素材。
 
-打开 `../Elonomy-Lunar.blend`，在 `Lunar landing and factory views` 查看横屏总览、月面着陆、河岸 Loop 和三座厂房屋顶。三座厂房、佛州发射区、河岸 Loop、月球和 HLS 的最新 GLB 位于 `generated/lunar-landing-20261121/`，得州发射场在 `generated/overview-refinement-20261120/`，其余参考包展件在 `generated/physical-reference-pack-20261120/`。单件 GLB 按产品 ID 命名。整体落点以 Blender 场景为准。
+打开 `../Elonomy-Centered.blend`，在 `Centered sky and fleet views` 查看横屏总览、车队与充电区、空中展件、月面着陆和河岸 Loop。充电桩、河岸 Loop、月球和 HLS 的 GLB 位于 `generated/centered-layout-20261121/`，三座厂房和佛州发射区在 `generated/lunar-landing-20261121/`，得州发射场在 `generated/overview-refinement-20261120/`。单件 GLB 按产品 ID 命名。整体落点以 Blender 场景为准。
 
 首批模型的作者与授权取自 GLB 内嵌信息。参考照片出处见桌面 `physical-reference-pack-20261120 4/sources.csv`。建模使用照片作观察参考，场景和 GLB 中的几何与材质由 Blender 制作。图片原件、Blender 工程和单件导出保存在本机。
 
@@ -39,7 +39,7 @@
 - **Powerwall** · `powerwall` · 已导入 `source/tesla/powerwall_2.glb`。场景对象 `Powerwall`。
 - **Megapack** · `megapack` · 已有储能柜场景部件，见本地 `../Colossus-Starship.blend`。待拆分和核对外形。
 - **Tesla Solar / Solar Roof** · `tesla_solar` · 已摆入 `Tesla_Solar_Roof`。参考 09 的住宅实拍，建了多坡屋顶、分片光伏瓦和侧面太阳能板。
-- **超级充电网络** · `supercharger` · 已导入 `source/tesla/supercharger.glb`。场景对象 `Supercharger`。
+- **超级充电网络** · `supercharger` · 已导入 `source/tesla/supercharger.glb`。场景对象 `Supercharger` 与车位、充电棚一起放大到上版的两倍，布置在南侧前景。
 - **超级工厂（Gigafactory）** · `gigafactory` · 源文件为 `source/tesla/gigafactory_austin.glb`。场景对象 `Gigafactory`。以原占地增高，屋顶加光伏阵列、通风盖和 `GIGAFACTORY` 识别字样。
 
 ### 3. AI 芯片（3 项）
@@ -66,7 +66,7 @@
 
 ### 6. The Boring Company（2 项）
 
-- **Loop** · `boring_loop` · 已摆入 `Boring_Loop`。参考 17 的隧道与 LVCC 站，用实际下挖剖面表现下坡入口、双洞、线灯和站厅。现版在 Prufrock 南侧的河岸，从停车场接入。场景内车辆复用已有 Model 3。
+- **Loop** · `boring_loop` · 已摆入 `Boring_Loop`。参考 17 的隧道与 LVCC 站，用实际下挖剖面表现下坡入口、双洞、线灯和站厅。现版在 Prufrock 南侧的河岸，沿正 Y 移到 (511, −298) 并从停车场接入。场景内车辆复用已有 Model 3。
 - **Prufrock** · `prufrock` · 已摆入 `Prufrock_4`。参考 18 的侧视图和刀盘近照，搭了白色分段盾体、钢制刀盘和运输支座。现版再放大两倍，落在 `Gravel terrain` 东侧的灰色场坪。
 
 ### 7. X（1 项）
@@ -80,7 +80,7 @@
 
 ## 场景地标
 
-- 月球 `Moon` 位于横屏总览的低空带，直径约 115 个场景单位，表面带环形山起伏与暗灰月海。HLS 的停放关系保存在场景中。单件导出为 `generated/lunar-landing-20261121/moon.glb`。
+- 月球 `Moon` 位于横屏总览的低空带，直径约 150 个场景单位，表面带环形山起伏与暗灰月海。与 HLS 一起缩放和移动，保持脚垫与月面的贴合。单件导出为 `generated/centered-layout-20261121/moon.glb`。
 
 ## 原文件名与来源标注
 
