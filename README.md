@@ -8,6 +8,8 @@
 
 当前本地 Blender 场景是 `Elonomy-Industry.blend`。Colossus 的屋面和立面已按航拍图重做，Colossus、Terafab 和 Gigafactory 在原占地内沿竖向抬高。上一版 `Elonomy-Reference.blend` 包含参考包补齐的 13 个展件和场区。对象名、原图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
 
+另有本地 `Elonomy-Campus.blend` 浅色风格试稿，以现有车队、充电区和 Colossus 街角验证配色、材质与镜头。
+
 ## 项目入口
 
 - [项目规范和 42 项清单](docs/PROJECT.md)涵盖地面、地下和天空布局，以及素材和动态卡片的约定。

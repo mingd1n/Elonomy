@@ -11,6 +11,7 @@
 ## 场景和素材
 
 - 视觉目标是 GTA 一类的写实游戏场景观感。路面、建筑和车辆要共享可信的尺度、材质与光照。地面摆车、厂房、能源设备和发射设施，地下用剖面展示 Loop，天空展示星舰、卫星、HLS 和月球。地图边界到月球。
+- 浅色园区展示可参考用户提供的 `~/Desktop/tsla.jpeg`，采用浅灰铺装、低饱和绿化、暖色玻璃和斜俯视构图。试稿在本地 `Elonomy-Campus.blend`。
 - 厂房可沿竖向适度抬高以改善地图中的辨识度。改高后核对主体的平面边界和位置，门、屋顶设备及场区道路保持适合近看的尺度。
 - 根据任务选工具。Blender 用于制作、修形和检查单件素材，Spline 3D 用于沿用现有地图场景及交互验证。需要更新场景时确认用户当前使用的场景文件或编辑器。
 - 改 Spline 前依次加载 `3d_load_skill` 的 `authoring-guide`、`authoring-guide-2`、`authoring-guide-3`，再调用 `3d_get_scene_mcp`。改完用 `3d_get_scene` 或 `3d_get_objects` 核对对象，用 `3d_set_view` 和 `3d_take_screenshot` 检查画面。

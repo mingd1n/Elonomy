@@ -2,6 +2,12 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-11-20 · 用浅色园区参考试镜
+
+- **输入与输出**：以用户给的 `~/Desktop/tsla.jpeg` 为视觉参考，在 `Elonomy-Industry.blend` 的副本上另存 `Elonomy-Campus.blend`。本地预览为 `assets/previews/campus-style-20261120/plaza.jpg`。
+- **完成**：以 Colossus 和车队区试浅灰铺装、浅色树池、暖色候车亭、深色光伏充电棚和斜俯视镜头。Robovan 试用了香槟色车身。
+- **验证**：检查 1600×900 渲染，重新打开试稿并比对 Colossus、Terafab 和 Gigafactory 的模型边界。
+
 ## 2026-11-20 · 重做 Colossus 屋顶并抬高工业建筑
 
 - **输入与输出**：基于本地 `Elonomy-Reference.blend` 另存 `Elonomy-Industry.blend`。参考组 22 的 `Colossus_official_site_photo.jpg` 和 `Colossus_official_wireframe.webp`，授权标注见桌面参考包的 `sources.csv`。Gigafactory 沿用原始 GLB 的来源与署名。
