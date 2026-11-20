@@ -6,7 +6,7 @@
 
 ## 当前进度
 
-当前本地 Blender 场景是 `Elonomy-Reference.blend`。以写实稿为底图，依据桌面参考包新增 13 个展件或场区，包括 Robovan、Terafab、Loop 地下剖面和 Neuralink 展区。旧写实稿在 `Elonomy-Realism.blend`。对象名、原图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
+当前本地 Blender 场景是 `Elonomy-Industry.blend`。Colossus 的屋面和立面已按航拍图重做，Colossus、Terafab 和 Gigafactory 在原占地内沿竖向抬高。上一版 `Elonomy-Reference.blend` 包含参考包补齐的 13 个展件和场区。对象名、原图分组、GLB 目录及 11 个待补项见 [3D 素材清单](assets/README.md)。
 
 ## 项目入口
 

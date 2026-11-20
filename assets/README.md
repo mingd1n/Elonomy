@@ -2,9 +2,9 @@
 
 首批 19 个源模型来自 `~/Downloads/3d-file`，副本保存在本地 `assets/source/`。参考建模使用桌面上的五个 `physical-reference-pack-20261120` 同名前缀目录，共 60 张图片。原件与来源表保存在桌面。
 
-对照 [项目清单](../docs/PROJECT.md) 的 42 项，首批导入件覆盖 15 项，参考建模新增 13 项。Colossus、Starbase Texas、Megapack 已有场景部件或原型，另有 11 项待对应素材。
+对照 [项目清单](../docs/PROJECT.md) 的 42 项，首批导入件覆盖 15 项，参考建模新增 13 项。Colossus 有独立外观和机柜通道，Starbase Texas 和 Megapack 有场景部件或原型，另有 11 项待对应素材。
 
-打开 `../Elonomy-Reference.blend`，在 Blender 大纲里展开 `Reference pack 2026-11-20` 查看新增场区，展开 `Reference pack cameras` 找总览和局部镜头。每个参考模型的根对象属性记录 `product_id`、`reference_files` 和 `representation`。在本页 `generated/physical-reference-pack-20261120/` 目录下，GLB 文件按产品 ID 命名。
+打开 `../Elonomy-Industry.blend`，在 Blender 大纲里展开 `Industrial building cameras` 查看 Colossus 屋顶和三座厂房。上一批展件仍在 `Reference pack 2026-11-20` 集合，镜头在 `Reference pack cameras`。单件 GLB 按产品 ID 命名，厂房新版在 `generated/industrial-refinement-20261120/`，上一批在 `generated/physical-reference-pack-20261120/`。
 
 首批模型的作者与授权取自 GLB 内嵌信息。参考照片出处见桌面 `physical-reference-pack-20261120 4/sources.csv`。建模使用照片作观察参考，场景和 GLB 中的几何与材质由 Blender 制作。图片原件、Blender 工程和单件导出保存在本机。
 
@@ -23,7 +23,7 @@
 - **佛罗里达发射场** · `florida_launch_sites` · 已摆入 `Florida_Launch_Sites`，参考 03。LC‑39A 使用照片中的发射塔与机库特征，SLC‑37 按概念图呈现双塔、圆形平台和岸边场地。
 - **Starbase Louisiana** · `starbase_louisiana` · 已摆入 `Starbase_Louisiana`。参考 04，做成 Pecan Island 湿地、海湾和标注的场址示意。
 - **Bastrop 燃气轮机叶片铸造厂** · `bastrop_turbine_foundry` · 待补素材。参考 05 只有 Bastrop 园区替代图。
-- **Terafab（TeraFab）** · `terafab` · 已摆入 `Terafab`。按参考 06 的概念图搭建双翼、中央轴线、连续金属屋面和带状窗。
+- **Terafab（TeraFab）** · `terafab` · 已摆入 `Terafab`。按参考 06 的概念图搭建双翼。新版保留原占地，主体从 10.1 抬至 16.5 个场景单位，并补了纵向屋面接缝和采光带。
 
 ### 2. Tesla（14 项）
 
@@ -40,7 +40,7 @@
 - **Megapack** · `megapack` · 已有储能柜场景部件，见本地 `../Colossus-Starship.blend`。待拆分和核对外形。
 - **Tesla Solar / Solar Roof** · `tesla_solar` · 已摆入 `Tesla_Solar_Roof`。参考 09 的住宅实拍，建了多坡屋顶、分片光伏瓦和侧面太阳能板。
 - **超级充电网络** · `supercharger` · 已导入 `source/tesla/supercharger.glb`。场景对象 `Supercharger`。
-- **超级工厂（Gigafactory）** · `gigafactory` · 已导入 `source/tesla/gigafactory_austin.glb`。场景对象 `Gigafactory`。
+- **超级工厂（Gigafactory）** · `gigafactory` · 源文件为 `source/tesla/gigafactory_austin.glb`。场景对象 `Gigafactory`。厂房几何抬至约 8.8 个场景单位，沿用导入模型的地块、材质和占地。
 
 ### 3. AI 芯片（3 项）
 
@@ -50,7 +50,7 @@
 
 ### 4. xAI（6 项）
 
-- **Colossus** · `colossus` · 已有楼体细化稿。按补充组 22 在当前文件加了 `Colossus_Interior` 机柜通道，含双排机柜、顶部桥架和维护灯。
+- **Colossus** · `colossus` · 外观根对象 `Colossus`。依据补充组 22 的航拍和线框图重做屋面分区、接缝、78 台屋顶机组和装卸立面。主体从 16 抬至 25.6 个场景单位，平面边界与位置保持原样。`Colossus_Interior` 是双排机柜通道。
 - **Grok** · `grok` · 待补素材。
 - **Grok Imagine** · `grok_imagine` · 待补素材。
 - **Grok Bot** · `grok_bot` · 待补素材。

@@ -2,6 +2,13 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-11-20 · 重做 Colossus 屋顶并抬高工业建筑
+
+- **输入与输出**：基于本地 `Elonomy-Reference.blend` 另存 `Elonomy-Industry.blend`。参考组 22 的 `Colossus_official_site_photo.jpg` 和 `Colossus_official_wireframe.webp`，授权标注见桌面参考包的 `sources.csv`。Gigafactory 沿用原始 GLB 的来源与署名。
+- **完成**：重建 Colossus 浅灰防水屋面、分缝、排水口和 78 台单风扇或双风扇机组，细化立面和装卸口。Colossus 主体高 16 → 25.6，Terafab 10.1 → 16.5，Gigafactory 约 5.0 → 8.8，均为场景单位。Terafab 补了屋面接缝和采光带。芯片暂缓。
+- **导出**：三座建筑的单件 GLB 在本地 `assets/generated/industrial-refinement-20261120/`，屋顶、街景和两座厂房预览在 `assets/previews/industrial-refinement-20261120/`。
+- **验证**：比对三座厂房修改前后的世界坐标边界，平面位置和长宽保留到场景精度。重新打开 Blender 工程并检查 5 张渲染，核对 GLB 的网格及产品 ID。
+
 ## 2026-11-20 · 按实体参考包补齐一批 Blender 展件
 
 - **输入**：桌面五个 `physical-reference-pack-20261120` 同名前缀目录中的 60 张照片、产品渲染和概念图。本地底稿为 `Elonomy-Realism.blend`。参考图出处与授权标注见包内 `sources.csv`。
