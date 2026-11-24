@@ -2,7 +2,7 @@
 
 首批 19 个源模型来自 `~/Downloads/3d-file`，副本保存在本地 `assets/source/`。参考建模使用桌面上的五个 `physical-reference-pack-20261120` 同名前缀目录，共 60 张图片。原件与来源表保存在桌面。
 
-对照 [项目清单](../docs/PROJECT.md) 的 42 项，首批导入件覆盖 15 项，参考建模新增 13 项。Colossus 有独立外观和机柜通道，Starbase Texas 和 Megapack 有场景部件或原型，另有 11 项待对应素材。
+首批导入件覆盖原清单的 15 项，参考建模新增 13 项。Colossus 有独立外观和机柜通道，Starbase 和 Megapack 有场景部件或原型，另有 11 项待对应素材。展品分组按 [项目清单](../docs/PROJECT.md) 登记。
 
 打开 `../Elonomy-Orbit.blend`，在 `Elonomy | Day` 和 `Elonomy | Night` 查看横屏照明与轨道。新增 X 标志、Neuralink 脑形和芯片概念的单件 GLB 在 `generated/orbit-web-20261124/`。浏览器全景为 `../web/public/scene/campus.glb`，内含产品 ID 和轨道参数。此前充电桩、河岸 Loop、月球和 HLS 的导出在 `generated/centered-layout-20261121/`。整体落点以 Blender 场景为准。
 
@@ -12,7 +12,7 @@
 
 ## 清单对照
 
-### 1. SpaceX（12 项）
+### 1. SpaceX（10 项）
 
 - **Falcon 9** · `falcon_9` · 已导入 `source/spacex/falcon_9_block_5.glb`，场景对象 `Falcon_9` 直接立在地表。
 - **Falcon Heavy** · `falcon_heavy` · 已导入 `source/spacex/falcon_heavy.glb`，场景对象 `Falcon_Heavy` 直接立在地表。
@@ -21,9 +21,10 @@
 - **Starlink** · `starlink` · 已导入 `source/spacex/starlink_satellite.glb`、`source/spacex/starlink_dish.glb`。场景对象 `Starlink_Satellite`、`Starlink_Dish`。卫星用于天空，接收碟用于地面。
 - **Starlink Mobile** · `starlink_mobile` · 已摆入 `Starlink_Mobile`。参考 01 的实物叠装照片与部署示意，建了扁平通信卫星及太阳翼。
 - **Starmind（太空轨算力星座）** · `starmind` · 已摆入 `Starmind_AI1`。参考 02 的渲染，保留蓝色双翼和银色竖向散热片。
-- **Starbase Texas** · `starbase_texas` · 已摆入 `Starbase_Texas`。Pad 2 按上一轮照片表现开放式钢桁架、悬臂与分层平台。塔架和混凝土底座与 SLC‑37 的两个星舰工位使用同一展示模型。
-- **佛罗里达发射场** · `florida_launch_sites` · 已摆入 `Florida_Launch_Sites`。LC‑39A 的 Falcon 9 在机库旁直接立在地表，SLC‑37 的两个星舰工位使用与 Texas Pad 2 同尺寸的塔架和底座。
-- **Starbase Louisiana** · `starbase_louisiana` · 已摆入 `Starbase_Louisiana`。参考 04，做成 Pecan Island 湿地、海湾和标注的场址示意。
+- **Starbase** · `starbase` · 三处场景通过同一网页标签与卡片进入。
+  - 德克萨斯 · `starbase_texas` · `Starbase_Texas` 的 Pad 2 按照片表现开放式钢桁架、悬臂和分层平台。网页的总览标签定位在该展区。
+  - 佛罗里达 · `florida_launch_sites` · `Florida_Launch_Sites` 展示 LC-39A 的机库及 Falcon 9，SLC‑37 的两个星舰工位与 Pad 2 使用同尺寸塔架和底座。
+  - 路易斯安那 · `starbase_louisiana` · `Starbase_Louisiana` 参考 04 表现 Pecan Island 的湿地和海湾。场址名称在网页详情中查看。
 - **Bastrop 燃气轮机叶片铸造厂** · `bastrop_turbine_foundry` · 待补素材。参考 05 只有 Bastrop 园区替代图。
 - **Terafab（TeraFab）** · `terafab` · 已摆入 `Terafab`。沿北缘保留四条长翼、十字中轴和两端外扩大厅，屋顶加采光带、金属屋面接缝和 `TERAFAB / CHIP FAB` 识别字样。
 

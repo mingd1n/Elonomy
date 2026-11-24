@@ -18,6 +18,7 @@
 - 厂房按竖向抬高，长宽与位置沿用各自平面边界，屋顶设备和门保持近景尺度。三个屋顶分别有 Colossus、Gigafactory、Terafab 的识别字样。
 - 默认横屏相机是 `Elonomy | Landscape overview`。月球、星舰和卫星沿低空缓慢顺时针环绕，白色 HLS 和月球一起移动。场景包含 `Elonomy | Day` 和 `Elonomy | Night`。X、Neuralink 脑形与通用 Tesla AI 芯片是悬浮入口。
 - 网站按 GLB 的 `product_id` 把展品与动态关联。浏览器端轨道参数来自 GLB 的 `orbit_*`。新闻记录区分发布、发生和核对日期，车型与 FSD 的关联入口保留适用范围说明。
+- 网页的发射设施入口统一为 Starbase。GLB 的 `starbase_texas`、`florida_launch_sites`、`starbase_louisiana` 用于详情分区、场区定位和关联动态。
 - 根据任务选工具。Blender 用于制作、修形和检查单件素材，Spline 3D 用于沿用现有地图场景及交互验证。需要更新场景时确认用户当前使用的场景文件或编辑器。
 - 改 Spline 前依次加载 `3d_load_skill` 的 `authoring-guide`、`authoring-guide-2`、`authoring-guide-3`，再调用 `3d_get_scene_mcp`。改完用 `3d_get_scene` 或 `3d_get_objects` 核对对象，用 `3d_set_view` 和 `3d_take_screenshot` 检查画面。
 - 保存原始素材和可编辑源稿，为网页产出单独的 GLB。导入后检查比例、朝向、材质、贴图、可辨识度及点击范围。新对象或旧对象改名时，连同清单映射一起更新。

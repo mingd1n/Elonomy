@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Link2, Box, Clock3, Crosshair, Globe2, Layers3, Map, Minus, MoonStar, Newspaper,
+import { Link2, Box, Clock3, Crosshair, Globe2, Layers3, Map as MapIcon, Minus, MoonStar, Newspaper,
   Pause, Play, Plus, RotateCcw, Search, Sun, X } from "lucide-react";
 import { WorldMap, type MapControls } from "./world-map";
-import { byId, catalog, groups, vehicleFsd, type Group } from "../lib/catalog";
+import { byId, catalog, catalogProductId, groups, starbaseSites, vehicleFsd, type Group } from "../lib/catalog";
 import { baseline, type Update, type UpdateList } from "../lib/updates";
 
 type Panel = "product" | "updates" | "catalog" | null;
@@ -14,6 +14,7 @@ const date = (input: string) => input.slice(0,10).replaceAll("-", ".");
 const time = (input: string) => new Intl.DateTimeFormat("zh-CN", {
   month: "numeric", day: "numeric", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Shanghai",
 }).format(new Date(input));
+const starbaseSearch = starbaseSites.map(site => `${site.name} ${site.keywords} ${site.id}`).join(" ").toLowerCase();
 
 export default function Explorer() {
   const [theme,setTheme] = useState<Theme>("day");
@@ -58,7 +59,7 @@ export default function Explorer() {
     const reduce=matchMedia("(prefers-reduced-motion: reduce)");
     setPaused(reduce.matches);
     const id=new URL(location.href).searchParams.get("product");
-    if (id && Object.hasOwn(byId,id)) openProduct(id);
+    if (id && Object.hasOwn(byId,catalogProductId(id))) openProduct(id);
     const controller = new AbortController();
     const load = async () => {
       try {
@@ -101,14 +102,17 @@ export default function Explorer() {
     localStorage.setItem("elonomy-theme",next);
   }
 
-  const product = selected ? byId[selected] : undefined;
+  const product = selected ? byId[catalogProductId(selected)] : undefined;
+  const activeSite = product?.id === "starbase" ? starbaseSites.find(site => site.id === selected) ?? starbaseSites[0] : undefined;
+  const exhibitId = activeSite?.id ?? product?.id;
   const matching = useMemo(() => {
     const query=search.trim().toLowerCase();
     return catalog.filter(product=>(group==="all" || product.group===group) &&
-      (!query || `${product.name} ${product.type} ${product.id} ${groups[product.group].label}`.toLowerCase().includes(query)));
+      (!query || `${product.name} ${product.type} ${product.id} ${groups[product.group].label}`.toLowerCase().includes(query) ||
+        (product.id === "starbase" && starbaseSearch.includes(query))));
   },[group,search]);
   const latest = useMemo(() => news.items.filter(item=>group==="all" ||
-    item.product_ids.some(id=>byId[id]?.group===group)),[news.items,group]);
+    item.product_ids.some(id=>byId[catalogProductId(id)]?.group===group)),[news.items,group]);
   const feature = news.items.find(item=>item.id==="tesla-fsd-v15") ?? baseline[0];
   const previews = useMemo(() => {
     const titles: Record<string,string> = {};
@@ -116,7 +120,8 @@ export default function Explorer() {
     for (const vehicle of vehicleFsd) titles[vehicle] ??= feature.title;
     return titles;
   },[news.items,feature.title]);
-  const direct = selected ? news.items.filter(item=>item.product_ids.includes(selected)).sort((a,b)=>
+  const direct = exhibitId ? news.items.filter(item=>item.product_ids.includes(exhibitId) ||
+    (activeSite && item.product_ids.includes("starbase"))).sort((a,b)=>
     (b.source_type==="官方"?1:0)-(a.source_type==="官方"?1:0) ||
     (b.published_at ?? b.checked_at).localeCompare(a.published_at ?? a.checked_at)) : [];
   const fsdRelated = selected && vehicleFsd.includes(selected) ? [
@@ -132,7 +137,7 @@ export default function Explorer() {
       </a>
       <nav className="top-nav" aria-label="站点导航">
         <button className={panel!=="updates" ? "active" : ""} onClick={()=>{close();map.current?.reset();}}>
-          <Map size={16}/> <span>探索地图</span>
+          <MapIcon size={16}/> <span>探索地图</span>
         </button>
         <button className={panel==="updates" ? "active" : ""} onClick={()=>openPanel("updates")}>
           <Newspaper size={16}/> <span>最新动态</span>
@@ -150,7 +155,7 @@ export default function Explorer() {
     </header>
 
     <section className="stage" aria-label="3D 生态地图">
-      <WorldMap ref={map} {...{theme,paused,group,selected,previews}} onOpen={openProduct}
+      <WorldMap ref={map} {...{theme,paused,group,previews}} selected={product?.id ?? null} onOpen={openProduct}
         onStatus={(status,nodes)=>{setReady(status==="ready");if(nodes)setNodeIds(nodes);}} />
       <div className="map-intro">
         <h1>马斯克生态地图</h1>
@@ -184,14 +189,20 @@ export default function Explorer() {
           </div>
           <button className="close" onClick={close} aria-label="关闭侧栏"><X size={20}/></button>
         </div>
-        <div className="panel-scroll" key={selected ?? panel}>
+        <div className="panel-scroll" key={product?.id ?? panel}>
           {panel==="product" && product && <>
-            <p className="product-summary">{product.description}</p>
-            {nodeIds.includes(product.id) && <button className="locate" onClick={()=>map.current?.locate(product.id)}><Crosshair size={15}/>定位展品</button>}
+            {activeSite && <div className="filters site-picker" role="group" aria-label="Starbase 分区">
+              {starbaseSites.map(site => <button key={site.id} type="button" aria-pressed={activeSite.id === site.id}
+                onClick={()=>setSelected(site.id)}>{site.name}</button>)}
+            </div>}
+            <p className="product-summary">{activeSite?.description ?? product.description}</p>
+            {exhibitId && nodeIds.includes(exhibitId) && <button className="locate" onClick={()=>map.current?.locate(exhibitId)}>
+              <Crosshair size={15}/>{activeSite ? "定位场区" : "定位展品"}
+            </button>}
             <div className="panel-section">
               <h3>最近动态</h3>
               {direct.length ? direct.slice(0,6).map(update=><NewsCard key={update.id} update={update}/>) :
-                <p className="empty">这个产品暂无已核实的新动态。</p>}
+                <p className="empty">{activeSite ? "此场区暂无已核实的新动态。" : "这个产品暂无已核实的新动态。"}</p>}
             </div>
             {fsdRelated.length>0 && <div className="panel-section">
               <h3>相关车辆功能</h3>
@@ -237,6 +248,7 @@ function NewsCard({ update, showProduct, onProduct }:{
   update: Update; showProduct?: boolean; onProduct?: (id: string)=>void
 }) {
   const stamp = update.published_at ?? update.event_date;
+  const products = showProduct ? new Map(update.product_ids.map(id => [catalogProductId(id), id])) : undefined;
   return <article className="news-card">
     <div className="news-meta">
       <span>{update.label}</span>
@@ -251,8 +263,9 @@ function NewsCard({ update, showProduct, onProduct }:{
     {update.related_source && <a className="secondary-link" href={update.related_source.url} target="_blank" rel="noreferrer">
       {update.related_source.name}<Link2 size={13}/>
     </a>}
-    {showProduct && onProduct && <div className="news-products">
-      {update.product_ids.slice(0,3).map(id=>byId[id] && <button key={id} onClick={()=>onProduct(id)}>{byId[id]?.name}</button>)}
+    {products && onProduct && <div className="news-products">
+      {[...products].slice(0,3).map(([id, exhibit])=>byId[id] &&
+        <button key={id} onClick={()=>onProduct(exhibit)}>{byId[id]?.name}</button>)}
     </div>}
   </article>;
 }

@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { byId, featured, groups, type Group } from "../lib/catalog";
+import { byId, catalogProductId, featured, groups, starbaseSites, type Group } from "../lib/catalog";
 import { Box, LoaderCircle } from "lucide-react";
 import { makeLandscape, outdoorSky } from "./landscape";
 
@@ -35,7 +35,7 @@ const titles: Record<string,string> = {
   boring_loop: "Boring Loop", moon: "月球",
 };
 // Keep just the useful labels when the camera is in the overview.
-const overviewTags = new Set(["terafab", "colossus", "gigafactory", "megapack", "boring_loop", "cybercab", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"]);
+const overviewTags = new Set(["terafab", "colossus", "gigafactory", "megapack", "boring_loop", "cybercab", "starbase", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"]);
 
 export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, ref) {
   const mount = useRef<HTMLDivElement>(null);
@@ -224,7 +224,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         loaded.updateMatrixWorld(true);
         loaded.traverse(obj => {
           const id = obj.userData.product_id;
-          if (typeof id === "string" && byId[id]) {
+          if (typeof id === "string" && byId[catalogProductId(id)]) {
             if (!roots.has(id) || anchorPriority[id] === obj.name) roots.set(id,obj);
           }
           if (typeof obj.userData.orbit_x === "number") {
@@ -232,19 +232,26 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
               bob:obj.userData.orbit_bob, seconds:obj.userData.orbit_seconds });
           }
         });
+        const starbase = starbaseSites.map(site => roots.get(site.id)).find(root => root !== undefined);
+        if (starbase) roots.set("starbase",starbase);
+        // The web overview uses one Starbase label in place of the old regional plaque.
+        for (const decoration of roots.get("starbase_louisiana")?.children ?? []) {
+          if (decoration.name.startsWith("STARBASE_LOUISIANA_")) decoration.visible = false;
+        }
         loaded.traverse(obj => {
           if (!(obj instanceof THREE.Mesh)) return;
           let parent: THREE.Object3D | null = obj;
           let product: string | undefined;
           let floating = false;
           while (parent) {
+            if (!parent.visible) return;
             product ??= parent.userData.product_id;
             floating ||= typeof parent.userData.orbit_x === "number" ||
               parent.userData.product_id === "tesla_ai_chip" ||
               parent.name === "X_Platform" || parent.name === "Neuralink_Brain";
             parent = parent.parent;
           }
-          if (product && byId[product]) {
+          if (product && byId[catalogProductId(product)]) {
             obj.userData.pickId = product;
             objects.push(obj);
           }
@@ -254,7 +261,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         scene.add(landscape.terrain, loaded);
         scene.fog = haze;
         mode = undefined;
-        for (const obj of roots.values()) {
+        for (const obj of new Set(roots.values())) {
           const box = new THREE.Box3().setFromObject(obj);
           const center = box.getCenter(new THREE.Vector3());
           if (center.lengthSq()>0) {
@@ -362,7 +369,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       clickRay.setFromCamera(uv,camera);
       const hit=clickRay.intersectObjects(objects,false).find(entry=> {
         const id=entry.object.userData.pickId;
-        return current.current.group==="all" || current.current.group===byId[id]?.group;
+        return current.current.group==="all" || current.current.group===byId[catalogProductId(id)]?.group;
       });
       return hit?.object.userData.pickId as string|undefined;
     }
@@ -419,6 +426,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     };
   }, []);
 
+  const hoverProduct = hover ? byId[catalogProductId(hover.id)] : undefined;
   return <div className="world-map" data-phase={phase}>
     {phase!=="ready" && <div className="map-poster" data-theme={props.theme} aria-hidden="true" />}
     <div ref={mount} className="canvas-mount" />
@@ -432,9 +440,9 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         onClick={()=>props.onOpen(id)} hidden aria-label={`查看 ${titles[id]??byId[id]!.name} 的动态`}>
         <span/>{titles[id]??byId[id]!.name}
       </button>)}
-      {hover && props.selected!==hover.id && <div className="map-tooltip" style={{
+      {hover && hoverProduct && props.selected!==hoverProduct.id && <div className="map-tooltip" style={{
         left:`clamp(20px, ${hover.x}px, calc(100% - 260px))`,top:Math.max(8,hover.y-(props.previews[hover.id]?61:37))}}>
-        {byId[hover.id]?.name}<span>{props.previews[hover.id] ?? "点击查看"}</span>
+        {hoverProduct.name}<span>{props.previews[hover.id] ?? "点击查看"}</span>
       </div>}
     </div>
   </div>;

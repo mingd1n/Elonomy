@@ -17,6 +17,19 @@ export type Product = {
   concept?: boolean;
 };
 
+export const starbaseSites = [
+  { id: "starbase_texas", name: "德克萨斯", keywords: "Starbase Texas 德州 Pad 1 Pad 2",
+    description: "地图以 Pad 2 的塔架、底座和星舰展示得州发射区。" },
+  { id: "florida_launch_sites", name: "佛罗里达", keywords: "Florida launch sites 佛罗里达发射场 佛州 LC-39A SLC-37",
+    description: "LC-39A 的机库与猎鹰 9 展件，以及 SLC-37 的两座星舰发射台。" },
+  { id: "starbase_louisiana", name: "路易斯安那", keywords: "Starbase Louisiana Pecan Island",
+    description: "以 Pecan Island 的湿地与海湾表现规划场址的概念展件。" },
+] as const;
+
+export function catalogProductId(id: string) {
+  return starbaseSites.some(site => site.id === id) ? "starbase" : id;
+}
+
 const products = [
   ["model_3", "Model 3", "tesla", "电动轿车", "特斯拉的纯电轿车。可查生产交付和适用的驾驶辅助更新。"],
   ["model_y", "Model Y", "tesla", "电动 SUV", "特斯拉的纯电 SUV。Robotaxi 车型与面向个人的量产车分别跟踪。"],
@@ -43,9 +56,7 @@ const products = [
   ["starlink", "Starlink", "spacex", "卫星互联网", "低轨卫星和地面接收终端。"],
   ["starlink_mobile", "Starlink Mobile", "spacex", "卫星直连", "跟踪卫星直连移动服务和合作运营商。"],
   ["starmind", "Starmind", "spacex", "轨道算力概念", "轨道算力的概念展件。工程规模和时间表以公开披露为准。"],
-  ["starbase_texas", "Starbase Texas", "spacex", "发射场", "得州星舰发射区展件。"],
-  ["florida_launch_sites", "佛罗里达发射场", "spacex", "发射设施", "以 LC‑39A 和 SLC‑37 表示佛州展区。"],
-  ["starbase_louisiana", "Starbase Louisiana", "spacex", "场址概念", "以湿地轮廓示意路易斯安那场址。"],
+  ["starbase", "Starbase", "spacex", "发射场", "SpaceX 发射设施与场址展区。"],
   ["bastrop_turbine_foundry", "Bastrop 铸造厂", "spacex", "制造项目", "跟踪燃气轮机叶片与当地制造设施。"],
   ["terafab", "Terafab", "spacex", "芯片工厂", "以四翼布局表现芯片工厂概念。工程状态按公开披露更新。"],
   ["moon", "月球", "spacex", "月面展区", "与 HLS 着陆器同步环绕的月面展区。"],
@@ -64,9 +75,9 @@ const products = [
   ["x_platform", "X 平台", "x", "社交与内容", "空中的 3D X 标志是平台新闻的入口。"],
 ] as const;
 
-const concepts = new Set(["robovan", "tesla_ai_chip", "starship_hls", "starbase_louisiana", "starmind", "terafab", "telepathy_n1"]);
+const concepts = new Set(["robovan", "tesla_ai_chip", "starship_hls", "starmind", "terafab", "telepathy_n1"]);
 export const catalog: Product[] = products.map(([id, name, group, type, description]) =>
   ({ id, name, group, type, description, concept: concepts.has(id) }));
 export const byId = Object.fromEntries(catalog.map(product => [product.id, product])) as Record<string, Product | undefined>;
 export const vehicleFsd = ["model_3", "model_y", "cybertruck"];
-export const featured = ["terafab", "colossus", "gigafactory", "cybercab", "supercharger", "megapack", "boring_loop", "prufrock", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"];
+export const featured = ["terafab", "colossus", "gigafactory", "cybercab", "supercharger", "megapack", "boring_loop", "prufrock", "starbase", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"];
