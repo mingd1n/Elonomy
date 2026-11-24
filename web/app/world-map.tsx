@@ -5,9 +5,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { byId, featured, groups, type Group } from "../lib/catalog";
 import { Box, LoaderCircle } from "lucide-react";
+import { makeLandscape, outdoorSky } from "./landscape";
 
 type Theme = "day" | "night";
 type CameraSpec = { position: [number, number, number]; target: [number, number, number]; verticalFov: number; cameraAspect: number };
@@ -77,7 +77,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     region.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(27, 16/9, 3, 8000);
+    const camera = new THREE.PerspectiveCamera(27, 16/9, 5, 14500);
     camera.position.set(-850, 1480, 1900);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(245, 43, -66);
@@ -92,7 +92,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     controls.update();
 
     const sun = new THREE.DirectionalLight("#fff0d5", 3);
-    sun.position.set(-640, 800, 480);
+    sun.position.set(-660, 640, 570);
     sun.target.position.set(200, 0, 15);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -115,12 +115,10 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       scene.add(light);
       return light;
     });
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    const env = pmrem.fromScene(room, .06);
-    scene.environment = env.texture;
-    room.dispose();
-    pmrem.dispose();
+    const sunlightDirection = sun.position.clone().sub(sun.target.position).normalize();
+    const skies = { day: outdoorSky(false, sunlightDirection), night: outdoorSky(true, sunlightDirection) };
+    const haze = new THREE.Fog(skies.day.horizon, 3400, 11200);
+    const landscape = makeLandscape(renderer.capabilities.getMaxAnisotropy());
 
     const roots = new Map<string, THREE.Object3D>();
     const objects: THREE.Mesh[] = [];
@@ -153,9 +151,10 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       camera.aspect = w / h;
       const vfov = home?.verticalFov ?? 27;
       const minimum = home?.cameraAspect ?? 16/9;
-      // Frame the horizontal layout on narrow screens without cropping the exhibits.
+      // Preserve the mobile framing and use more of the wider desktop viewport.
+      const framing = THREE.MathUtils.lerp(1, .875, THREE.MathUtils.smoothstep(camera.aspect, 1.35, minimum));
       camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(vfov/2)) *
-        Math.max(1, minimum/camera.aspect))) * (camera.aspect < 1 ? 1.035 : 1);
+        Math.max(1, minimum/camera.aspect) * framing)) * (camera.aspect < 1 ? 1.035 : 1);
       camera.fov = Math.min(camera.fov, 76);
       camera.updateProjectionMatrix();
       renderer.setSize(w,h,false);
@@ -209,12 +208,13 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
           reader?.releaseLock();
           binary = await file.arrayBuffer();
         }
-        const data = await gltf.parseAsync(binary, "/scene/");
+        const [data] = await Promise.all([gltf.parseAsync(binary, "/scene/"), landscape.ready]);
         if (!alive) {
           disposeModel(data.scene);
           return;
         }
         loaded = data.scene;
+        landscape.style(loaded);
         loaded.updateMatrixWorld(true);
         loaded.traverse(obj => {
           const id = obj.userData.product_id;
@@ -245,7 +245,9 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
           obj.castShadow = !floating && obj.name !== "Gravel_terrain";
           obj.receiveShadow = !floating;
         });
-        scene.add(loaded);
+        scene.add(landscape.terrain, loaded);
+        scene.fog = haze;
+        mode = undefined;
         for (const obj of roots.values()) {
           const box = new THREE.Box3().setFromObject(obj);
           const center = box.getCenter(new THREE.Vector3());
@@ -293,15 +295,19 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       if (theme===mode) return;
       mode=theme;
       const night=theme==="night";
-      sun.color.set(night ? "#7b9dfe" : "#fff0d5");
-      sun.intensity = night ? 1.05 : 2.65;
-      sky.color.set(night ? "#8799ca" : "#e5efff");
-      sky.groundColor.set(night ? "#233354" : "#686b55");
-      sky.intensity = night ? .63 : 1.33;
-      fill.color.set(night ? "#37619f" : "#b9d2ff");
-      fill.intensity=night ? .54 : .62;
-      scene.environmentIntensity=night ? .39 : .70;
-      renderer.toneMappingExposure=night ? 1.08 : 1.14;
+      sun.color.set(night ? "#91afff" : "#fff1dc");
+      sun.intensity = night ? .84 : 2.40;
+      sky.color.set(night ? "#8799ca" : "#c7ddfa");
+      sky.groundColor.set(night ? "#233354" : "#857765");
+      sky.intensity = night ? .51 : .87;
+      fill.color.set(night ? "#527bbc" : "#c2d6ed");
+      fill.intensity=night ? .36 : .22;
+      scene.environmentIntensity=night ? .61 : .79;
+      renderer.toneMappingExposure=night ? 1.06 : 1.01;
+      if (loaded) {
+        scene.background = scene.environment = skies[theme].texture;
+        haze.color.copy(skies[theme].horizon);
+      }
       for (const lamp of washes) lamp.intensity=night ? 138000 : 0;
       sun.shadow.needsUpdate=true;
     }
@@ -314,6 +320,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       if (document.visibilityState==="hidden") return;
       light(current.current.theme);
       if (!current.current.paused) seconds+=dt;
+      landscape.seconds.value = seconds;
       for (const orbit of orbits) {
         const angle=-Math.PI*2*seconds/orbit.seconds;
         orbit.object.position.copy(orbit.origin).add(new THREE.Vector3(
@@ -389,7 +396,9 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       resize.disconnect();
       controls.dispose();
       draco.dispose();
-      env.dispose();
+      skies.day.texture.dispose();
+      skies.night.texture.dispose();
+      landscape.dispose();
       sun.shadow.dispose();
       if (loaded) disposeModel(loaded);
       renderer.dispose();

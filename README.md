@@ -8,7 +8,7 @@
 
 打开本地 `Elonomy-Orbit.blend` 查看昼夜场景与动画。X 标志、Neuralink 脑形和通用 Tesla AI 芯片在园区两侧悬浮。星舰、卫星和月球每 56 秒顺时针环绕一周，HLS 随月球一起动。
 
-[私有预览](https://elonomy-explorer.aglowshark1024.chatgpt.site)可通过站点所有者的 ChatGPT 账号访问。源码在 `web/`，包含压缩的 3D 园区 GLB 和公开新闻更新接口。运行、导出和接口说明见 [网站说明](web/README.md)。
+网站横屏总览拉近了园区，草地、湖泊和河岸接入连续的荒漠地形。网页源代码在 `web/`，包含压缩的 3D 园区 GLB、网页地貌与材质和公开新闻更新接口。[私有预览](https://elonomy-explorer.aglowshark1024.chatgpt.site)可通过站点所有者的 ChatGPT 账号访问。运行、导出和接口说明见 [网站说明](web/README.md)。
 
 本地 `Elonomy-Centered.blend` 保留进入网站阶段前的横屏布局。此前的场景版本见 [工作日志](CHANGELOG.md)。
 

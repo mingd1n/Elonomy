@@ -1,5 +1,12 @@
 import credits from "../../lib/model-credits.json";
 
+const surfaces = [
+  { asset: "Aerial Ground Rock · 荒漠岩土", slug: "aerial_ground_rock", author: "Rob Tuytel" },
+  { asset: "Grass Ground · 草地", slug: "grass_ground", author: "Charlotte Baglioni" },
+  { asset: "Concrete Floor 01 · 混凝土", slug: "concrete_floor_01", author: "Rob Tuytel" },
+  { asset: "Asphalt 07 · 沥青", slug: "asphalt_07", author: "Charlotte Baglioni" },
+];
+
 export default function Credits() {
   return <main className="credits-page">
     <a href="/">返回生态地图</a>
@@ -10,6 +17,11 @@ export default function Credits() {
       <a href={entry.url} rel="noreferrer" target="_blank">{entry.asset}</a> · {entry.author} · {entry.license}
     </li>)}</ul>
     <p>模型已重新摆放、调色和压缩。授权说明见 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 与 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>。</p>
+    <h2>场景表面纹理</h2>
+    <p>实拍材质经过灰度转换和缩小，用来表现地面与建筑的表面细节。<a href="https://polyhaven.com/license" rel="noreferrer" target="_blank">Poly Haven CC0 授权</a></p>
+    <ul>{surfaces.map(({ asset, slug, author })=><li key={slug}>
+      <a href={`https://polyhaven.com/a/${slug}`} rel="noreferrer" target="_blank">{asset}</a> · {author}
+    </li>)}</ul>
     <h2>动态来源</h2>
     <p>动态卡片标明发布方、公开链接和可用日期。网站定期读取 Teslarati、Drive Tesla 和 Neuralink 的公开页面，并通过 X 的公开嵌入接口核对已登记的 Tesla 官方帖。数字展品的进展以卡片来源为准。</p>
   </main>;

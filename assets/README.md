@@ -6,6 +6,8 @@
 
 打开 `../Elonomy-Orbit.blend`，在 `Elonomy | Day` 和 `Elonomy | Night` 查看横屏照明与轨道。新增 X 标志、Neuralink 脑形和芯片概念的单件 GLB 在 `generated/orbit-web-20261124/`。浏览器全景为 `../web/public/scene/campus.glb`，内含产品 ID 和轨道参数。此前充电桩、河岸 Loop、月球和 HLS 的导出在 `generated/centered-layout-20261121/`。整体落点以 Blender 场景为准。
 
+网页荒漠与场景材质位于 `../web/app/landscape.ts`。四张公开授权的纹理保存在 `../web/public/scene/materials/`，作者、原版与授权见 [网页素材署名](../web/app/credits/page.tsx)。
+
 首批模型的作者与授权取自 GLB 内嵌信息。参考照片出处见桌面 `physical-reference-pack-20261120 4/sources.csv`。建模使用照片作观察参考，场景和 GLB 中的几何与材质由 Blender 制作。图片原件、Blender 工程和单件导出保存在本机。
 
 ## 清单对照

@@ -1,4 +1,4 @@
-"""Open Elonomy-Centered.blend in Blender, then run with --python ... -- OUTPUT_DIR."""
+"""Use --python ... -- OUTPUT_DIR with Elonomy-Centered.blend, or add --export-only with Elonomy-Orbit.blend."""
 import json
 import math
 import sys
@@ -406,77 +406,96 @@ def render(s, name):
     s.render.filepath=str(OUTPUT/name)
     assert bpy.ops.render.render(write_still=True,scene=s.name)=={"FINISHED"}
 
-floating_exhibits()
-layer.update()
-replace_lander()
-animate_orbits()
-night=two_lighting_scenes()
-day.camera=camera
-camera.name="Elonomy | Landscape overview"
-day.frame_set(1)
-for obj in bpy.context.selected_objects:
-    obj.select_set(False)
-for screen in bpy.data.screens:
-    for area in screen.areas:
-        if area.type=="VIEW_3D":
-            s=area.spaces.active
-            s.camera=camera
-            s.region_3d.view_perspective="CAMERA"
-            s.overlay.show_overlays=False
-day.render.resolution_x=1800
-day.render.resolution_y=1012
-night.render.resolution_x=1800
-night.render.resolution_y=1012
-assert bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT/"Elonomy-Orbit.blend"),compress=True)=={"FINISHED"}
-render(day,"day.jpg")
-render(night,"night.jpg")
-
-view_pos=camera.matrix_world.translation.copy()
-direction=camera.matrix_world.to_quaternion()@Vector((0,0,-1))
-target=view_pos+direction*((31-view_pos.z)/direction.z)
-def web_vector(p):
-    return [round(v,5) for v in (p.x,p.z,-p.y)]
-spec={"position":web_vector(view_pos),"target":web_vector(target),
-      "verticalFov":math.degrees(2*math.atan(camera.data.sensor_width/camera.data.lens*9/32)),
-      "cameraAspect":16/9,"orbitSeconds":56}
-(OUTPUT/"camera.json").write_text(json.dumps(spec,indent=2)+"\n")
-web_terrain_colors()
-export_surface_colors()
-for image in bpy.data.images:
-    if image.source=="FILE" and max(image.size)>1024:
-        w,h=image.size
-        scale=1024/max(w,h)
-        image.scale(max(1,round(w*scale)),max(1,round(h*scale)))
-for obj in day.objects:
-    if obj.type=="MESH" and not obj.hide_render and not obj.hide_viewport and len(obj.data.polygons)>14000:
-        modifier=obj.modifiers.new("Browser mesh budget","DECIMATE")
-        modifier.ratio=max(.22,min(.62,47000/len(obj.data.polygons)))
-    if obj.type in {"MESH","EMPTY","CURVE","FONT"} and not obj.hide_render and not obj.hide_viewport and obj.visible_get():
-        obj.select_set(True)
-properties=bpy.ops.export_scene.gltf.get_rna_type().properties
-options=dict(filepath=str(OUTPUT/"campus.glb"),export_format="GLB",use_selection=True,export_extras=True,
-             export_apply=True,export_animations=False,export_cameras=False,export_lights=False)
-if "export_draco_mesh_compression_enable" in properties:
-    options.update(export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=6)
-if "export_vertex_color" in properties:
-    options["export_vertex_color"]="ACTIVE"
-if "export_image_quality" in properties:
-    options["export_image_quality"]=82
-print("EXPORT OPTIONS",options,flush=True)
-assert bpy.ops.export_scene.gltf(**options)=={"FINISHED"}
-print("WEB EXPORT COMPLETE", (OUTPUT/"campus.glb").stat().st_size, flush=True)
-singles=OUTPUT/"exhibits"
-singles.mkdir(exist_ok=True)
-for name in ("X_Platform","Neuralink_Brain","Tesla_AI_Chip_Concept"):
+def build_scene():
+    floating_exhibits()
+    layer.update()
+    replace_lander()
+    animate_orbits()
+    night=two_lighting_scenes()
+    day.camera=camera
+    camera.name="Elonomy | Landscape overview"
+    day.frame_set(1)
     for obj in bpy.context.selected_objects:
         obj.select_set(False)
-    root=bpy.data.objects[name]
-    for obj in (root,*root.children_recursive):
-        obj.select_set(True)
-    saved=root.location.copy()
-    root.location=(0,0,0)
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type=="VIEW_3D":
+                s=area.spaces.active
+                s.camera=camera
+                s.region_3d.view_perspective="CAMERA"
+                s.overlay.show_overlays=False
+    day.render.resolution_x=1800
+    day.render.resolution_y=1012
+    night.render.resolution_x=1800
+    night.render.resolution_y=1012
+    assert bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT/"Elonomy-Orbit.blend"),compress=True)=={"FINISHED"}
+    render(day,"day.jpg")
+    render(night,"night.jpg")
+
+def export_web_assets():
+    day.frame_set(1)
     layer.update()
-    path=singles/(root["product_id"]+".glb")
-    assert bpy.ops.export_scene.gltf(**{**options,"filepath":str(path)})=={"FINISHED"}
-    root.location=saved
-    layer.update()
+    view_pos=camera.matrix_world.translation.copy()
+    direction=camera.matrix_world.to_quaternion()@Vector((0,0,-1))
+    target=view_pos+direction*((31-view_pos.z)/direction.z)
+    def web_vector(p):
+        return [round(v,5) for v in (p.x,p.z,-p.y)]
+    spec={"position":web_vector(view_pos),"target":web_vector(target),
+          "verticalFov":math.degrees(2*math.atan(camera.data.sensor_width/camera.data.lens*9/32)),
+          "cameraAspect":16/9,"orbitSeconds":56}
+    (OUTPUT/"camera.json").write_text(json.dumps(spec,indent=2)+"\n")
+
+    web_terrain_colors()
+    export_surface_colors()
+    for image in bpy.data.images:
+        if image.source=="FILE" and max(image.size)>1024:
+            w,h=image.size
+            scale=1024/max(w,h)
+            image.scale(max(1,round(w*scale)),max(1,round(h*scale)))
+    for obj in bpy.context.selected_objects:
+        obj.select_set(False)
+    terrain=bpy.data.objects["Gravel terrain"]
+    for obj in day.objects:
+        if obj.hide_render or obj.hide_viewport or not obj.visible_get():
+            continue
+        # The paved stripes are coplanar faces in this mesh. Decimation erases them.
+        if obj.type=="MESH" and obj!=terrain and len(obj.data.polygons)>14000:
+            modifier=obj.modifiers.new("Browser mesh budget","DECIMATE")
+            modifier.ratio=max(.22,min(.62,47000/len(obj.data.polygons)))
+        if obj.type in {"MESH","EMPTY","CURVE","FONT"}:
+            obj.select_set(True)
+    properties=bpy.ops.export_scene.gltf.get_rna_type().properties
+    options=dict(filepath=str(OUTPUT/"campus.glb"),export_format="GLB",use_selection=True,export_extras=True,
+                 export_apply=True,export_animations=False,export_cameras=False,export_lights=False)
+    if "use_active_scene" in properties:
+        options["use_active_scene"]=True
+    if "export_draco_mesh_compression_enable" in properties:
+        options.update(export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=6,
+                       export_draco_position_quantization=15)
+    if "export_vertex_color" in properties:
+        options["export_vertex_color"]="ACTIVE"
+    if "export_image_quality" in properties:
+        options["export_image_quality"]=82
+    print("EXPORT OPTIONS",options,flush=True)
+    assert bpy.ops.export_scene.gltf(**options)=={"FINISHED"}
+    print("WEB EXPORT COMPLETE", (OUTPUT/"campus.glb").stat().st_size, flush=True)
+    singles=OUTPUT/"exhibits"
+    singles.mkdir(exist_ok=True)
+    for name in ("X_Platform","Neuralink_Brain","Tesla_AI_Chip_Concept"):
+        for obj in bpy.context.selected_objects:
+            obj.select_set(False)
+        root=bpy.data.objects[name]
+        for obj in (root,*root.children_recursive):
+            obj.select_set(True)
+        saved=root.location.copy()
+        root.location=(0,0,0)
+        layer.update()
+        path=singles/(root["product_id"]+".glb")
+        assert bpy.ops.export_scene.gltf(**{**options,"filepath":str(path)})=={"FINISHED"}
+        root.location=saved
+        layer.update()
+
+if __name__=="__main__":
+    if "--export-only" not in sys.argv[sys.argv.index("--")+2:]:
+        build_scene()
+    export_web_assets()
