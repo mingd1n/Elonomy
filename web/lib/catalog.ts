@@ -69,4 +69,4 @@ export const catalog: Product[] = products.map(([id, name, group, type, descript
   ({ id, name, group, type, description, concept: concepts.has(id) }));
 export const byId = Object.fromEntries(catalog.map(product => [product.id, product])) as Record<string, Product | undefined>;
 export const vehicleFsd = ["model_3", "model_y", "cybertruck"];
-export const featured = ["terafab", "colossus", "gigafactory", "cybercab", "supercharger", "boring_loop", "prufrock", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"];
+export const featured = ["terafab", "colossus", "gigafactory", "cybercab", "supercharger", "megapack", "boring_loop", "prufrock", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"];

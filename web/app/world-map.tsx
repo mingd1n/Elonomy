@@ -35,7 +35,7 @@ const titles: Record<string,string> = {
   boring_loop: "Boring Loop", moon: "月球",
 };
 // Keep just the useful labels when the camera is in the overview.
-const overviewTags = new Set(["terafab", "colossus", "gigafactory", "boring_loop", "cybercab", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"]);
+const overviewTags = new Set(["terafab", "colossus", "gigafactory", "megapack", "boring_loop", "cybercab", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"]);
 
 export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, ref) {
   const mount = useRef<HTMLDivElement>(null);
@@ -59,7 +59,13 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     if (!region) return;
     let wrapper: THREE.WebGLRenderer;
     try {
-      wrapper = new THREE.WebGLRenderer({ antialias: true, alpha:true, powerPreference:"high-performance" });
+      wrapper = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+        // Keep thin surfaces distinct while the camera can see the distant terrain.
+        logarithmicDepthBuffer: true,
+      });
     } catch {
       setPhase("fallback");
       current.current.onStatus("fallback");

@@ -1,6 +1,7 @@
 """Use --python ... -- OUTPUT_DIR with Elonomy-Centered.blend, or add --export-only with Elonomy-Orbit.blend."""
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -406,11 +407,28 @@ def render(s, name):
     s.render.filepath=str(OUTPUT/name)
     assert bpy.ops.render.render(write_still=True,scene=s.name)=={"FINISHED"}
 
+def bind_megapack():
+    pad = day.objects.get("Megapack_GravelPad")
+    if pad is None or (pad.parent and pad.parent.get("product_id") == "megapack"):
+        return
+    cabinets = [obj for obj in day.objects if obj.type == "MESH" and re.fullmatch(r"MP_r\d+_c\d+", obj.name)]
+    if not cabinets:
+        return
+    root = empty("Megapack", pad.users_collection[0], product="megapack")
+    root.location = pad.matrix_world.translation
+    layer.update()
+    for obj in [pad, *cabinets]:
+        pose = obj.matrix_world.copy()
+        obj.parent = root
+        obj.matrix_world = pose
+    layer.update()
+
 def build_scene():
     floating_exhibits()
     layer.update()
     replace_lander()
     animate_orbits()
+    bind_megapack()
     night=two_lighting_scenes()
     day.camera=camera
     camera.name="Elonomy | Landscape overview"
@@ -435,6 +453,7 @@ def build_scene():
 def export_web_assets():
     day.frame_set(1)
     layer.update()
+    bind_megapack()
     view_pos=camera.matrix_world.translation.copy()
     direction=camera.matrix_world.to_quaternion()@Vector((0,0,-1))
     target=view_pos+direction*((31-view_pos.z)/direction.z)

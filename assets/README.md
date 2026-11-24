@@ -39,7 +39,7 @@
 - **Full Self-Driving (Supervised)** · `fsd_supervised` · 已摆入 `Tesla_FSD_Camera`。参考 08，把车载摄像头做成硬件展件。
 - **Optimus** · `optimus` · 已导入 `source/tesla/optimus.glb`。场景对象 `Optimus`。
 - **Powerwall** · `powerwall` · 已导入 `source/tesla/powerwall_2.glb`。场景对象 `Powerwall`。
-- **Megapack** · `megapack` · 已有储能柜场景部件，见本地 `../Colossus-Starship.blend`。待拆分和核对外形。
+- **Megapack** · `megapack` · 原始储能柜场景部件见本地 `../Colossus-Starship.blend`。`Elonomy-Orbit.blend` 中有 `Megapack_GravelPad` 和 240 个 `MP_r*_c*` 储能柜。网页导出时归入 `Megapack` 根节点，可从柜体、场坪和标签打开动态。
 - **Tesla Solar / Solar Roof** · `tesla_solar` · 已摆入 `Tesla_Solar_Roof`。参考 09 的住宅实拍，建了多坡屋顶、分片光伏瓦和侧面太阳能板。
 - **超级充电网络** · `supercharger` · 已导入 `source/tesla/supercharger.glb`。场景对象 `Supercharger` 与车位、充电棚一起放大到上版的两倍，布置在南侧前景。
 - **超级工厂（Gigafactory）** · `gigafactory` · 源文件为 `source/tesla/gigafactory_austin.glb`。场景对象 `Gigafactory`。以原占地增高，屋顶加光伏阵列、通风盖和 `GIGAFACTORY` 识别字样。

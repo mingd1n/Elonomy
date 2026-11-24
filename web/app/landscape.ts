@@ -27,7 +27,8 @@ function desertGeometry() {
       const ridges = .52 * Math.sin(x * .0039 + z * .0027)
         + .27 * Math.cos(x * .0089 - z * .0044 + Math.sin(z * .0065))
         + .16 * Math.sin(z * .014 + x * .013) + .09 * Math.cos(x * .025 - z * .018);
-      vertices.push(x, .92 + rise * (height * ridges + 9), z);
+      // Meet the edge just below the Blender ground surface at 1.72.
+      vertices.push(x, THREE.MathUtils.lerp(1.48, 9.92 + height * ridges, rise), z);
     }
   }
   const count = contour.length;
@@ -134,8 +135,14 @@ function campusSurface(material: THREE.MeshStandardMaterial, textures: SurfaceTe
         boundary = min(boundary, dot(campusRim[i], vec3(p, 1.0)));
       }
       float blend = smoothstep(3.0, 57.0, boundary + 28.0 * (groundVariation(p * .062) - .5));
-      vec3 bank = mix(desertGround(p), grassColor, blend);
-      diffuseColor.rgb = mix(madeGround, bank, grass);
+      vec3 sand = desertGround(p);
+      vec3 bank = mix(sand, grassColor, blend);
+      float seam = (1.0 - smoothstep(.15, 2.0, boundary)) * smoothstep(1.24, 1.49, surfacePosition.y);
+      diffuseColor.rgb = mix(mix(madeGround, bank, grass), sand, seam);
+    `,
+    normal: /* glsl */ `
+      // Shade the exposed soil at the join like the surrounding terrain.
+      normal = normalize(mix(normal, viewMatrix[1].xyz, seam));
     `,
   });
 }
@@ -187,11 +194,14 @@ function waterSurface(material: THREE.MeshStandardMaterial, seconds: THREE.IUnif
       float current = groundVariation(p * vec2(.033, .057));
       diffuseColor.rgb *= .85 + .23 * current;
     `,
-    normal: /* glsl */ `
+    roughness: /* glsl */ `
       vec2 gust = vec2(current, groundVariation(p * .082 + 29.0));
       vec2 waveUV = vec2(dot(p, vec2(.34, .91)), dot(p, vec2(.62, -.22))) + 7.0 * gust;
+      float waveFade = 1.0 - smoothstep(.65, 2.2, length(fwidth(waveUV)));
+      roughnessFactor = mix(.31, roughnessFactor, waveFade);
+    `,
+    normal: /* glsl */ `
       vec2 wave = cos(waveUV + rippleTime * vec2(.56, -.39));
-      float waveFade = 1.0 - smoothstep(.85, 2.6, length(fwidth(waveUV)));
       vec3 ripple = vec3(.061 * wave.x + .018 * wave.y, 0.0, .046 * wave.y - .023 * wave.x);
       normal = normalize(normal + mat3(viewMatrix) * ripple * waveFade);
     `,
