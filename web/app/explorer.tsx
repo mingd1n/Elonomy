@@ -1,0 +1,258 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Link2, Box, Clock3, Crosshair, Globe2, Layers3, Map, Minus, MoonStar, Newspaper,
+  Pause, Play, Plus, RotateCcw, Search, Sun, X } from "lucide-react";
+import { WorldMap, type MapControls } from "./world-map";
+import { byId, catalog, groups, vehicleFsd, type Group } from "../lib/catalog";
+import { baseline, type Update, type UpdateList } from "../lib/updates";
+
+type Panel = "product" | "updates" | "catalog" | null;
+type Theme = "day" | "night";
+type Category = "all" | Group;
+const date = (input: string) => input.slice(0,10).replaceAll("-", ".");
+const time = (input: string) => new Intl.DateTimeFormat("zh-CN", {
+  month: "numeric", day: "numeric", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Shanghai",
+}).format(new Date(input));
+
+export default function Explorer() {
+  const [theme,setTheme] = useState<Theme>("day");
+  const [paused,setPaused] = useState(false);
+  const [panel,setPanel] = useState<Panel>(null);
+  const [selected,setSelected] = useState<string|null>(null);
+  const [group,setGroup] = useState<Category>("all");
+  const [search,setSearch] = useState("");
+  const [ready,setReady] = useState(false);
+  const [nodeIds,setNodeIds] = useState<string[]>([]);
+  const [news,setNews] = useState<UpdateList>({ items:baseline,checkedAt:null,sources:[] });
+  const map = useRef<MapControls>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const op = useRef<HTMLElement | null>(null);
+
+  const openProduct = useCallback((id: string|null) => {
+    if (!id) {
+      setPanel(current=>current==="product" ? null : current);
+      setSelected(null);
+      return;
+    }
+    setSelected(id);
+    setPanel("product");
+  }, []);
+
+  function openPanel(value: Exclude<Panel,"product"|null>) {
+    op.current=document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSelected(null);
+    setPanel(value);
+  }
+
+  function close() {
+    setPanel(null);
+    setSelected(null);
+    op.current?.focus();
+    op.current=null;
+  }
+
+  useEffect(() => {
+    const saved=localStorage.getItem("elonomy-theme");
+    if (saved==="night") setTheme("night");
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+    setPaused(reduce.matches);
+    const id=new URL(location.href).searchParams.get("product");
+    if (id && Object.hasOwn(byId,id)) openProduct(id);
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const response=await fetch("/api/updates", { signal: controller.signal });
+        if (!response.ok) return;
+        setNews(await response.json() as UpdateList);
+      } catch {
+        // A checked starter snapshot remains readable when the network is offline.
+      }
+    };
+    void load();
+    const timer=setInterval(() => { if (document.visibilityState==="visible") void load(); },15*60*1000);
+    return () => {
+      clearInterval(timer);
+      controller.abort();
+    };
+  }, [openProduct]);
+
+  useEffect(() => {
+    const keys = (event: KeyboardEvent) => {
+      if (event.key==="Escape") {
+        setPanel(null);
+        setSelected(null);
+        op.current?.focus();
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()==="k") {
+        event.preventDefault();
+        op.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        setSelected(null);
+        setPanel("catalog");
+      }
+    };
+    window.addEventListener("keydown",keys);
+    return () => window.removeEventListener("keydown",keys);
+  }, []);
+  useEffect(() => { if (panel==="catalog") input.current?.focus(); },[panel]);
+
+  function lighting(next: Theme) {
+    setTheme(next);
+    localStorage.setItem("elonomy-theme",next);
+  }
+
+  const product = selected ? byId[selected] : undefined;
+  const matching = useMemo(() => {
+    const query=search.trim().toLowerCase();
+    return catalog.filter(product=>(group==="all" || product.group===group) &&
+      (!query || `${product.name} ${product.type} ${product.id} ${groups[product.group].label}`.toLowerCase().includes(query)));
+  },[group,search]);
+  const latest = useMemo(() => news.items.filter(item=>group==="all" ||
+    item.product_ids.some(id=>byId[id]?.group===group)),[news.items,group]);
+  const feature = news.items.find(item=>item.id==="tesla-fsd-v15") ?? baseline[0];
+  const previews = useMemo(() => {
+    const titles: Record<string,string> = {};
+    for (const row of news.items) for (const id of row.product_ids) titles[id] ??= row.title;
+    for (const vehicle of vehicleFsd) titles[vehicle] ??= feature.title;
+    return titles;
+  },[news.items,feature.title]);
+  const direct = selected ? news.items.filter(item=>item.product_ids.includes(selected)).sort((a,b)=>
+    (b.source_type==="官方"?1:0)-(a.source_type==="官方"?1:0) ||
+    (b.published_at ?? b.checked_at).localeCompare(a.published_at ?? a.checked_at)) : [];
+  const fsdRelated = selected && vehicleFsd.includes(selected) ? [
+    feature,...news.items.filter(entry=>entry.id!==feature.id && entry.product_ids.includes("fsd_supervised")).slice(0,1),
+  ] : [];
+
+  return <main className="explorer" data-theme={theme}>
+    <header className="topbar">
+      <a className="brand" href="/" aria-label="Elonomy 生态地图首页">
+        <span className="brand-icon"><Globe2 size={20} strokeWidth={1.6}/></span>
+        <strong>ELONOMY</strong>
+        <span className="brand-sub">生态地图</span>
+      </a>
+      <nav className="top-nav" aria-label="站点导航">
+        <button className={panel!=="updates" ? "active" : ""} onClick={()=>{close();map.current?.reset();}}>
+          <Map size={16}/> <span>探索地图</span>
+        </button>
+        <button className={panel==="updates" ? "active" : ""} onClick={()=>openPanel("updates")}>
+          <Newspaper size={16}/> <span>最新动态</span>
+        </button>
+      </nav>
+      <div className="top-actions">
+        <button className="search-button" onClick={()=>openPanel("catalog")} aria-label="搜索展品">
+          <Search size={17}/> <span>搜索展品</span> <kbd>⌘ K</kbd>
+        </button>
+        <div className="lighting" aria-label="场景光照">
+          <button aria-label="白天模式" title="白天模式" aria-pressed={theme==="day"} onClick={()=>lighting("day")}><Sun size={17}/></button>
+          <button aria-label="夜间模式" title="夜间模式" aria-pressed={theme==="night"} onClick={()=>lighting("night")}><MoonStar size={16}/></button>
+        </div>
+      </div>
+    </header>
+
+    <section className="stage" aria-label="3D 生态地图">
+      <WorldMap ref={map} {...{theme,paused,group,selected,previews}} onOpen={openProduct}
+        onStatus={(status,nodes)=>{setReady(status==="ready");if(nodes)setNodeIds(nodes);}} />
+      <div className="map-intro">
+        <h1>马斯克生态地图</h1>
+        <p>点击展品，查看最新进展与出处。</p>
+      </div>
+
+      <button className="headline-float" onClick={()=>openProduct("fsd_supervised")}>
+        <span className="headline-icon"><Newspaper size={18}/></span>
+        <span><small>Tesla 动态速览</small><strong>{feature.title}</strong></span>
+      </button>
+
+      <div className="map-tools" aria-label="地图操作">
+        <div className="tool-stack">
+          <button disabled={!ready} aria-label="放大地图" title="放大" onClick={()=>map.current?.zoom(.80)}><Plus size={18}/></button>
+          <button disabled={!ready} aria-label="缩小地图" title="缩小" onClick={()=>map.current?.zoom(1.25)}><Minus size={18}/></button>
+          <button disabled={!ready} aria-label="重置视角" title="总览" onClick={()=>map.current?.reset()}><RotateCcw size={17}/></button>
+        </div>
+        <button className="orbit-switch" disabled={!ready} aria-pressed={paused} onClick={()=>setPaused(p=>!p)}
+          aria-label={paused?"播放空中环绕":"暂停空中环绕"} title={paused?"播放空中环绕":"暂停空中环绕"}>
+          {paused?<Play size={16}/>:<Pause size={16}/>}
+        </button>
+      </div>
+
+      {panel && <aside className="side-panel" aria-label={product?.name ?? (panel==="updates"?"最新动态":"展品目录")}>
+        <div className="panel-header">
+          <div>
+            <span className="panel-kicker">{product?
+              <><i style={{"--source-color":groups[product.group].color} as CSSProperties}/>{groups[product.group].label} · {product.type}</>:
+              panel==="catalog" ? <><Layers3 size={14}/> 展品目录</>:<><Newspaper size={14}/> 产品动态</>}</span>
+            <h2>{product?.name ?? (panel==="updates"?"最新动态":"查找展品")}</h2>
+          </div>
+          <button className="close" onClick={close} aria-label="关闭侧栏"><X size={20}/></button>
+        </div>
+        <div className="panel-scroll" key={selected ?? panel}>
+          {panel==="product" && product && <>
+            <p className="product-summary">{product.description}</p>
+            {nodeIds.includes(product.id) && <button className="locate" onClick={()=>map.current?.locate(product.id)}><Crosshair size={15}/>定位展品</button>}
+            <div className="panel-section">
+              <h3>最近动态</h3>
+              {direct.length ? direct.slice(0,6).map(update=><NewsCard key={update.id} update={update}/>) :
+                <p className="empty">这个产品暂无已核实的新动态。</p>}
+            </div>
+            {fsdRelated.length>0 && <div className="panel-section">
+              <h3>相关车辆功能</h3>
+              {fsdRelated.map(update=><NewsCard key={update.id} update={update}/>)}
+            </div>}
+          </>}
+
+          {panel==="catalog" && <>
+            <label className="search-field"><Search size={19}/><input ref={input} value={search}
+              placeholder="车型、公司或展品" onChange={e=>setSearch(e.target.value)}/></label>
+            <div className="directory">
+              {matching.length ? matching.map(product=><button key={product.id} className="directory-item"
+                onClick={()=>openProduct(product.id)}>
+                <i style={{"--source-color":groups[product.group].color} as CSSProperties}/>
+                <span><strong>{product.name}</strong><small>{groups[product.group].label} · {product.type}</small></span>
+                {nodeIds.includes(product.id) && <Box size={15} aria-label="地图中有展品"/>}
+              </button>) : <p className="empty">没有找到匹配的展品。</p>}
+            </div>
+          </>}
+
+          {panel==="updates" && <>
+            <p className="sync"><Clock3 size={14}/>{news.checkedAt ? `公开来源核对于 ${time(news.checkedAt)}` : "显示最近一次已核对的动态"}</p>
+            {latest.length ? latest.slice(0,30).map(update=><NewsCard key={update.id} update={update}
+              showProduct onProduct={openProduct}/>) : <p className="empty">这个分类暂无已核实的新动态。</p>}
+          </>}
+        </div>
+      </aside>}
+    </section>
+
+    <footer className="map-footer">
+      <div className="filters" aria-label="筛选公司">
+        <button aria-pressed={group==="all"} onClick={()=>setGroup("all")}><Layers3 size={15}/> 全部</button>
+        {Object.entries(groups).map(([id,value]) =>
+          <button key={id} aria-pressed={group===id} onClick={()=>setGroup(id as Group)}
+            style={{"--source-color":value.color} as CSSProperties}><i/>{value.label}</button>)}
+      </div>
+      <div className="footer-meta"><span>拖动旋转 · 滚轮缩放</span><a href="/credits">素材与来源</a></div>
+    </footer>
+  </main>;
+}
+
+function NewsCard({ update, showProduct, onProduct }:{
+  update: Update; showProduct?: boolean; onProduct?: (id: string)=>void
+}) {
+  const stamp = update.published_at ?? update.event_date;
+  return <article className="news-card">
+    <div className="news-meta">
+      <span>{update.label}</span>
+      <span>{stamp ? date(stamp) : `核对于 ${date(update.checked_at)}`}</span>
+    </div>
+    <h4>{update.title}</h4>
+    {update.summary && <p>{update.summary}</p>}
+    {update.market && <div className="news-market">{update.market}</div>}
+    <a className="source-link" href={update.source_url} target="_blank" rel="noreferrer">
+      {update.source_name}<Link2 size={14}/>
+    </a>
+    {update.related_source && <a className="secondary-link" href={update.related_source.url} target="_blank" rel="noreferrer">
+      {update.related_source.name}<Link2 size={13}/>
+    </a>}
+    {showProduct && onProduct && <div className="news-products">
+      {update.product_ids.slice(0,3).map(id=>byId[id] && <button key={id} onClick={()=>onProduct(id)}>{byId[id]?.name}</button>)}
+    </div>}
+  </article>;
+}

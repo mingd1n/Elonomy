@@ -4,7 +4,7 @@
 
 对照 [项目清单](../docs/PROJECT.md) 的 42 项，首批导入件覆盖 15 项，参考建模新增 13 项。Colossus 有独立外观和机柜通道，Starbase Texas 和 Megapack 有场景部件或原型，另有 11 项待对应素材。
 
-打开 `../Elonomy-Centered.blend`，在 `Centered sky and fleet views` 查看横屏总览、车队与充电区、空中展件、月面着陆和河岸 Loop。充电桩、河岸 Loop、月球和 HLS 的 GLB 位于 `generated/centered-layout-20261121/`，三座厂房和佛州发射区在 `generated/lunar-landing-20261121/`，得州发射场在 `generated/overview-refinement-20261120/`。单件 GLB 按产品 ID 命名。整体落点以 Blender 场景为准。
+打开 `../Elonomy-Orbit.blend`，在 `Elonomy | Day` 和 `Elonomy | Night` 查看横屏照明与轨道。新增 X 标志、Neuralink 脑形和芯片概念的单件 GLB 在 `generated/orbit-web-20261124/`。浏览器全景为 `../web/public/scene/campus.glb`，内含产品 ID 和轨道参数。此前充电桩、河岸 Loop、月球和 HLS 的导出在 `generated/centered-layout-20261121/`。整体落点以 Blender 场景为准。
 
 首批模型的作者与授权取自 GLB 内嵌信息。参考照片出处见桌面 `physical-reference-pack-20261120 4/sources.csv`。建模使用照片作观察参考，场景和 GLB 中的几何与材质由 Blender 制作。图片原件、Blender 工程和单件导出保存在本机。
 
@@ -15,7 +15,7 @@
 - **Falcon 9** · `falcon_9` · 已导入 `source/spacex/falcon_9_block_5.glb`，场景对象 `Falcon_9` 直接立在地表。
 - **Falcon Heavy** · `falcon_heavy` · 已导入 `source/spacex/falcon_heavy.glb`，场景对象 `Falcon_Heavy` 直接立在地表。
 - **Starship / Super Heavy** · `starship` · 已导入 `source/spacex/starship.glb`、`source/spacex/super_heavy.glb`。场景对象 `Starship`、`Super_Heavy`。
-- **Starship HLS** · `starship_hls` · 已导入 `source/spacex/starship_hls.stl`。场景对象 `HLS` 用白色舱体材质，原模型的四个脚垫贴合月面。源 STL 的实物单位待确认。
+- **Starship HLS** · `starship_hls` · `HLS` 使用 Blender 新建的白色展示舱体与四个足垫，随月球一起环绕。原始 `source/spacex/starship_hls.stl` 作为隐藏参考留在本机。
 - **Starlink** · `starlink` · 已导入 `source/spacex/starlink_satellite.glb`、`source/spacex/starlink_dish.glb`。场景对象 `Starlink_Satellite`、`Starlink_Dish`。卫星用于天空，接收碟用于地面。
 - **Starlink Mobile** · `starlink_mobile` · 已摆入 `Starlink_Mobile`。参考 01 的实物叠装照片与部署示意，建了扁平通信卫星及太阳翼。
 - **Starmind（太空轨算力星座）** · `starmind` · 已摆入 `Starmind_AI1`。参考 02 的渲染，保留蓝色双翼和银色竖向散热片。
@@ -71,12 +71,14 @@
 
 ### 7. X（1 项）
 
-- **X 平台** · `x_platform` · 待补素材。
+- **X 平台** · `x_platform` · `X_Platform`，左侧悬浮标志，Blender 制作。
 
 ## 通用参考
 
 - `source/reference/container_trailer.glb` 是集装箱挂车，可作为 Semi 的配套参考。
 - `source/reference/generic_ai_chip.glb` 是通用芯片外形，可用于芯片展区视觉参考。
+- `Tesla_AI_Chip_Concept` · `tesla_ai_chip`。右侧悬浮的通用芯片概念模型。
+- `Neuralink_Brain` · `telepathy_n1`。带示意植入物的悬浮脑形，与地面 N1 模型指向同一产品。
 
 ## 场景地标
 

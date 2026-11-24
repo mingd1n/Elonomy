@@ -1,0 +1,444 @@
+"use client";
+
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { byId, featured, groups, type Group } from "../lib/catalog";
+import { Box, LoaderCircle } from "lucide-react";
+
+type Theme = "day" | "night";
+type CameraSpec = { position: [number, number, number]; target: [number, number, number]; verticalFov: number; cameraAspect: number };
+type Hover = { id: string; x: number; y: number };
+type MapStatus = "loading" | "ready" | "fallback";
+type Orbit = { object: THREE.Object3D; origin: THREE.Vector3; x: number; y: number; bob: number; seconds: number };
+
+export type MapControls = { zoom: (amount: number) => void; reset: () => void; locate: (id: string) => boolean };
+type Props = {
+  theme: Theme;
+  paused: boolean;
+  group: Group | "all";
+  selected: string | null;
+  previews: Record<string,string>;
+  onOpen: (id: string | null) => void;
+  onStatus: (status: MapStatus, nodes?: string[]) => void;
+};
+
+const anchorPriority: Record<string, string> = {
+  colossus: "Colossus", telepathy_n1: "Neuralink_Brain", supercharger: "Supercharger",
+  starship: "Starship", starlink: "Starlink_Satellite",
+};
+const titles: Record<string,string> = {
+  telepathy_n1: "Neuralink", tesla_ai_chip: "Tesla AI 芯片", supercharger: "超级充电站",
+  boring_loop: "Boring Loop", moon: "月球",
+};
+// Keep just the useful labels when the camera is in the overview.
+const overviewTags = new Set(["terafab", "colossus", "gigafactory", "boring_loop", "cybercab", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"]);
+
+export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, ref) {
+  const mount = useRef<HTMLDivElement>(null);
+  const tagRefs = useRef(new Map<string, HTMLButtonElement>());
+  const current = useRef(props);
+  current.current = props;
+  const engine = useRef<MapControls>(null);
+  const [phase, setPhase] = useState<MapStatus>("loading");
+  const [percent, setPercent] = useState(0);
+  const [hover, setHover] = useState<Hover | null>(null);
+  const [labels, setLabels] = useState<string[]>([]);
+
+  useImperativeHandle(ref, () => ({
+    zoom: factor => engine.current?.zoom(factor),
+    reset: () => engine.current?.reset(),
+    locate: id => engine.current?.locate(id) ?? false,
+  }), []);
+
+  useEffect(() => {
+    const region = mount.current;
+    if (!region) return;
+    let wrapper: THREE.WebGLRenderer;
+    try {
+      wrapper = new THREE.WebGLRenderer({ antialias: true, alpha:true, powerPreference:"high-performance" });
+    } catch {
+      setPhase("fallback");
+      current.current.onStatus("fallback");
+      return;
+    }
+    const renderer = wrapper;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.setClearColor(0, 0);
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 1.17;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.domElement.className = "three-canvas";
+    renderer.domElement.setAttribute("aria-label", "可旋转的 3D 园区地图");
+    region.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(27, 16/9, 3, 8000);
+    camera.position.set(-850, 1480, 1900);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(245, 43, -66);
+    controls.enableDamping = true;
+    controls.dampingFactor = .10;
+    controls.enablePan = true;
+    controls.zoomSpeed = .92;
+    controls.rotateSpeed = .57;
+    controls.minDistance = 105;
+    controls.maxDistance = 4550;
+    controls.maxPolarAngle = Math.PI*.49;
+    controls.update();
+
+    const sun = new THREE.DirectionalLight("#fff0d5", 3);
+    sun.position.set(-640, 800, 480);
+    sun.target.position.set(200, 0, 15);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -1000;
+    sun.shadow.camera.right = 1000;
+    sun.shadow.camera.top = 1000;
+    sun.shadow.camera.bottom = -1000;
+    sun.shadow.camera.near = 5;
+    sun.shadow.camera.far = 2300;
+    sun.shadow.bias = -.00017;
+    sun.shadow.normalBias = .46;
+    sun.shadow.autoUpdate = false;
+    const sky = new THREE.HemisphereLight("#e5efff", "#666752", 1.42);
+    const fill = new THREE.DirectionalLight("#bfd5ff", .64);
+    fill.position.set(190, 430, -730);
+    scene.add(sun, sun.target, sky, fill);
+    const washes = [[-135,78,420],[213,85,430],[438,65,509],[30,105,118],[243,130,-204],[511,75,295],[82,109,-575]].map(([x,y,z]) => {
+      const light = new THREE.PointLight("#ffba61", 0, 220, 2);
+      light.position.set(x,y,z);
+      scene.add(light);
+      return light;
+    });
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    const env = pmrem.fromScene(room, .06);
+    scene.environment = env.texture;
+    room.dispose();
+    pmrem.dispose();
+
+    const roots = new Map<string, THREE.Object3D>();
+    const objects: THREE.Mesh[] = [];
+    const orbits: Orbit[] = [];
+    let alive = true;
+    let frame = 0;
+    let width = 0;
+    let height = 0;
+    let seconds = 0;
+    let previous = performance.now();
+    let loaded: THREE.Group | undefined;
+    let home: CameraSpec | undefined;
+    let mode: Theme | undefined;
+    let drag = false;
+    let travelled = 0;
+    let down: { x: number; y: number } | undefined;
+    let lastPick = 0;
+    let focus: { position: THREE.Vector3; target: THREE.Vector3 } | undefined;
+    const clickRay = new THREE.Raycaster();
+    const anchor = new THREE.Vector3();
+    const projected = new THREE.Vector3();
+    const uv = new THREE.Vector2();
+    const canvas = renderer.domElement;
+
+    function updateSize(reset = false) {
+      const element = region!;
+      const w = Math.max(element.clientWidth, 1), h = Math.max(element.clientHeight, 1);
+      width = w;
+      height = h;
+      camera.aspect = w / h;
+      const vfov = home?.verticalFov ?? 27;
+      const minimum = home?.cameraAspect ?? 16/9;
+      // Frame the horizontal layout on narrow screens without cropping the exhibits.
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(vfov/2)) *
+        Math.max(1, minimum/camera.aspect))) * (camera.aspect < 1 ? 1.035 : 1);
+      camera.fov = Math.min(camera.fov, 76);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w,h,false);
+      if (reset && home) {
+        camera.position.fromArray(home.position);
+        controls.target.fromArray(home.target);
+        controls.update();
+      }
+    }
+    const resize = new ResizeObserver(() => updateSize());
+    resize.observe(region);
+    updateSize();
+
+    const draco = new DRACOLoader();
+    draco.setDecoderPath("/scene/draco/");
+    draco.setWorkerLimit(2);
+    const gltf = new GLTFLoader().setDRACOLoader(draco);
+    const controller = new AbortController();
+    const fail = () => {
+      if (!alive) return;
+      setPhase("fallback");
+      current.current.onStatus("fallback");
+    };
+    async function readModel() {
+      try {
+        const config = await fetch("/scene/camera.json",{signal:controller.signal});
+        if (!config.ok) throw new Error("场景参数不可用");
+        home = await config.json();
+        if (!alive) return;
+        updateSize(true);
+        const file = await fetch("/scene/campus.glb",{signal:controller.signal});
+        if (!file.ok) throw new Error("地图资源不可用");
+        const length = Number(file.headers.get("content-length"));
+        const reader = file.body?.getReader();
+        let binary: ArrayBuffer;
+        if (reader && length > 0) {
+          const chunks: Uint8Array[] = [];
+          let received = 0;
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.byteLength;
+            if (alive) setPercent(Math.min(99,Math.round(99*received/length)));
+          }
+          const joined = new Uint8Array(received);
+          let offset = 0;
+          for (const c of chunks) { joined.set(c,offset); offset += c.byteLength; }
+          binary = joined.buffer;
+        } else {
+          reader?.releaseLock();
+          binary = await file.arrayBuffer();
+        }
+        const data = await gltf.parseAsync(binary, "/scene/");
+        if (!alive) {
+          disposeModel(data.scene);
+          return;
+        }
+        loaded = data.scene;
+        loaded.updateMatrixWorld(true);
+        loaded.traverse(obj => {
+          const id = obj.userData.product_id;
+          if (typeof id === "string" && byId[id]) {
+            if (!roots.has(id) || anchorPriority[id] === obj.name) roots.set(id,obj);
+          }
+          if (typeof obj.userData.orbit_x === "number") {
+            orbits.push({ object: obj, origin:obj.position.clone(), x:obj.userData.orbit_x, y:obj.userData.orbit_y,
+              bob:obj.userData.orbit_bob, seconds:obj.userData.orbit_seconds });
+          }
+        });
+        loaded.traverse(obj => {
+          if (!(obj instanceof THREE.Mesh)) return;
+          let parent: THREE.Object3D | null = obj;
+          let product: string | undefined;
+          let floating = false;
+          while (parent) {
+            product ??= parent.userData.product_id;
+            floating ||= typeof parent.userData.orbit_x === "number" ||
+              parent.userData.product_id === "tesla_ai_chip" ||
+              parent.name === "X_Platform" || parent.name === "Neuralink_Brain";
+            parent = parent.parent;
+          }
+          if (product && byId[product]) {
+            obj.userData.pickId = product;
+            objects.push(obj);
+          }
+          obj.castShadow = !floating && obj.name !== "Gravel_terrain";
+          obj.receiveShadow = !floating;
+        });
+        scene.add(loaded);
+        for (const obj of roots.values()) {
+          const box = new THREE.Box3().setFromObject(obj);
+          const center = box.getCenter(new THREE.Vector3());
+          if (center.lengthSq()>0) {
+            center.y = box.max.y+3;
+            obj.userData.marker = obj.worldToLocal(center);
+          }
+        }
+        sun.shadow.needsUpdate = true;
+        setLabels(featured.filter(id=>roots.has(id)));
+        setPhase("ready");
+        current.current.onStatus("ready",[...roots.keys()]);
+      } catch (error) {
+        if (alive && !(error instanceof DOMException && error.name === "AbortError")) fail();
+      }
+    }
+    void readModel();
+
+    function take(id: string) {
+      const root = roots.get(id);
+      if (!root) return false;
+      const area = new THREE.Box3().setFromObject(root);
+      if (area.isEmpty()) return false;
+      const at = area.getCenter(new THREE.Vector3());
+      const size = area.getSize(new THREE.Vector3()).length();
+      const view = camera.position.clone().sub(controls.target).normalize();
+      const distance = Math.max(230, Math.min(1550, size * 2.7));
+      focus = { target: at, position: at.clone().addScaledVector(view,distance) };
+      return true;
+    }
+    engine.current = {
+      locate: take,
+      zoom(amount) {
+        const offset = camera.position.clone().sub(controls.target);
+        const distance = THREE.MathUtils.clamp(offset.length() * amount,controls.minDistance,controls.maxDistance);
+        camera.position.copy(controls.target).add(offset.setLength(distance));
+        controls.update();
+      },
+      reset() {
+        if (home) focus = { position:new THREE.Vector3(...home.position), target:new THREE.Vector3(...home.target) };
+      },
+    };
+
+    function light(theme: Theme) {
+      if (theme===mode) return;
+      mode=theme;
+      const night=theme==="night";
+      sun.color.set(night ? "#7b9dfe" : "#fff0d5");
+      sun.intensity = night ? 1.05 : 2.65;
+      sky.color.set(night ? "#8799ca" : "#e5efff");
+      sky.groundColor.set(night ? "#233354" : "#686b55");
+      sky.intensity = night ? .63 : 1.33;
+      fill.color.set(night ? "#37619f" : "#b9d2ff");
+      fill.intensity=night ? .54 : .62;
+      scene.environmentIntensity=night ? .39 : .70;
+      renderer.toneMappingExposure=night ? 1.08 : 1.14;
+      for (const lamp of washes) lamp.intensity=night ? 138000 : 0;
+      sun.shadow.needsUpdate=true;
+    }
+
+    function draw(time: number) {
+      if (!alive) return;
+      frame = requestAnimationFrame(draw);
+      const dt = Math.min(.12,(time-previous)/1000);
+      previous=time;
+      if (document.visibilityState==="hidden") return;
+      light(current.current.theme);
+      if (!current.current.paused) seconds+=dt;
+      for (const orbit of orbits) {
+        const angle=-Math.PI*2*seconds/orbit.seconds;
+        orbit.object.position.copy(orbit.origin).add(new THREE.Vector3(
+          orbit.x*(Math.cos(angle)-1), orbit.bob*Math.sin(angle), -orbit.y*Math.sin(angle)
+        ));
+      }
+      if (focus) {
+        camera.position.lerp(focus.position,.11);
+        controls.target.lerp(focus.target,.11);
+        if (camera.position.distanceToSquared(focus.position)<.18) focus=undefined;
+      }
+      controls.update();
+      renderer.render(scene,camera);
+      for (const [id,button] of tagRefs.current) {
+        const root = roots.get(id);
+        if (!root?.userData.marker) continue;
+        anchor.copy(root.userData.marker);
+        projected.copy(root.localToWorld(anchor)).project(camera);
+        const x=(projected.x/2+.5)*width+(id==="moon" ? 36 : 0);
+        const y=(-projected.y/2+.5)*height+(id==="moon" ? 22 : 0);
+        const show=projected.z<1 && projected.z>-1 && x>35 && x<width-35 && y>16 && y<height-25 &&
+          (current.current.selected===id || ((current.current.group==="all" || current.current.group===byId[id]?.group) &&
+            (overviewTags.has(id) || current.current.group!=="all")));
+        button.hidden=!show;
+        if (show) button.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%, -110%)`;
+      }
+    }
+    frame=requestAnimationFrame(draw);
+
+    function pick(event: PointerEvent) {
+      const rect=canvas.getBoundingClientRect();
+      uv.set(((event.clientX-rect.left)/rect.width)*2-1, -((event.clientY-rect.top)/rect.height)*2+1);
+      clickRay.setFromCamera(uv,camera);
+      const hit=clickRay.intersectObjects(objects,false).find(entry=> {
+        const id=entry.object.userData.pickId;
+        return current.current.group==="all" || current.current.group===byId[id]?.group;
+      });
+      return hit?.object.userData.pickId as string|undefined;
+    }
+    const pointerDown = (event: PointerEvent) => {
+      down={x:event.clientX,y:event.clientY};
+      travelled=0;
+      drag=true;
+      focus=undefined;
+      setHover(null);
+    };
+    const pointerMove = (event: PointerEvent) => {
+      if (down && drag) travelled=Math.max(travelled,Math.hypot(event.clientX-down.x,event.clientY-down.y));
+      if (drag || event.pointerType==="touch" || performance.now()-lastPick<62 || !loaded) return;
+      lastPick=performance.now();
+      const id=pick(event);
+      canvas.style.cursor=id ? "pointer" : "";
+      const box=canvas.getBoundingClientRect();
+      setHover(id ? { id,x:event.clientX-box.left,y:event.clientY-box.top } : null);
+    };
+    const pointerUp = (event: PointerEvent) => {
+      if (drag && travelled<6 && event.button===0 && loaded) current.current.onOpen(pick(event) ?? null);
+      drag=false;
+      down=undefined;
+    };
+    const leave = () => { setHover(null); drag=false; down=undefined; };
+    canvas.addEventListener("pointerdown",pointerDown);
+    canvas.addEventListener("pointermove",pointerMove);
+    canvas.addEventListener("pointerup",pointerUp);
+    canvas.addEventListener("pointercancel",leave);
+    canvas.addEventListener("pointerleave",leave);
+    canvas.addEventListener("webglcontextlost",fail);
+
+    return () => {
+      alive=false;
+      controller.abort();
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      controls.dispose();
+      draco.dispose();
+      env.dispose();
+      sun.shadow.dispose();
+      if (loaded) disposeModel(loaded);
+      renderer.dispose();
+      canvas.removeEventListener("pointerdown",pointerDown);
+      canvas.removeEventListener("pointermove",pointerMove);
+      canvas.removeEventListener("pointerup",pointerUp);
+      canvas.removeEventListener("pointercancel",leave);
+      canvas.removeEventListener("pointerleave",leave);
+      canvas.removeEventListener("webglcontextlost",fail);
+      canvas.remove();
+      engine.current=null;
+    };
+  }, []);
+
+  return <div className="world-map" data-phase={phase}>
+    {phase!=="ready" && <div className="map-poster" data-theme={props.theme} aria-hidden="true" />}
+    <div ref={mount} className="canvas-mount" />
+    {phase==="loading" && <span className="map-status" role="status"><LoaderCircle className="loading" size={16}/> 正在加载 3D 地图{percent>0 ? ` · ${percent}%` : ""}</span>}
+    {phase==="fallback" && <span className="map-status" role="status"><Box size={16}/> 3D 暂不可用，可从展品目录查看动态</span>}
+    <div className="map-markers" aria-label="地图上的展品">
+      {labels.map(id => <button key={id} ref={button=>{
+        if (button) tagRefs.current.set(id,button);
+        else tagRefs.current.delete(id);
+      }} className={`marker ${props.selected===id?"is-picked":""}`} style={{"--marker":groups[byId[id]!.group].color} as CSSProperties}
+        onClick={()=>props.onOpen(id)} hidden aria-label={`查看 ${titles[id]??byId[id]!.name} 的动态`}>
+        <span/>{titles[id]??byId[id]!.name}
+      </button>)}
+      {hover && props.selected!==hover.id && <div className="map-tooltip" style={{
+        left:`clamp(20px, ${hover.x}px, calc(100% - 260px))`,top:Math.max(8,hover.y-(props.previews[hover.id]?61:37))}}>
+        {byId[hover.id]?.name}<span>{props.previews[hover.id] ?? "点击查看"}</span>
+      </div>}
+    </div>
+  </div>;
+});
+
+function disposeModel(root: THREE.Object3D) {
+  const geometries=new Set<THREE.BufferGeometry>(), materials=new Set<THREE.Material>(), textures=new Set<THREE.Texture>();
+  root.traverse(object => {
+    if (!(object instanceof THREE.Mesh)) return;
+    geometries.add(object.geometry);
+    for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+      materials.add(material);
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) textures.add(value);
+    }
+  });
+  for (const item of geometries) item.dispose();
+  for (const item of materials) item.dispose();
+  for (const item of textures) {
+    if (typeof ImageBitmap!=="undefined" && item.source.data instanceof ImageBitmap) item.source.data.close();
+    item.dispose();
+  }
+}
