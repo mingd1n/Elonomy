@@ -494,15 +494,29 @@ def export_web_assets():
     for obj in bpy.context.selected_objects:
         obj.select_set(False)
     terrain=bpy.data.objects["Gravel terrain"]
+    vehicle_roots = {"Model_3", "Model_Y", "Cybertruck", "Cybercab", "Roadster", "Semi", "Tesla_Robovan", "Loop demo | Model_3"}
+    def is_vehicle_part(o):
+        cur = o
+        while cur is not None:
+            if cur.name in vehicle_roots:
+                return True
+            cur = cur.parent
+        return False
     for obj in day.objects:
         if obj.hide_render or obj.hide_viewport or not obj.visible_get():
             continue
         # The paved stripes are coplanar faces in this mesh. Decimation erases them.
         if obj.type=="MESH" and obj!=terrain and not obj.name.startswith("Semi_Trailer"):
             poly_count = len(obj.data.polygons)
-            if poly_count > 2500:
+            if is_vehicle_part(obj):
+                # Keep thin car shells, glass, and trim intact to prevent Z-fighting flicker;
+                # only gently reduce extreme high-poly meshes (> 22k polys).
+                if poly_count > 22000:
+                    modifier=obj.modifiers.new("Browser mesh budget","DECIMATE")
+                    modifier.ratio=max(.38,min(.68,36000/poly_count))
+            elif poly_count > 6000:
                 modifier=obj.modifiers.new("Browser mesh budget","DECIMATE")
-                modifier.ratio=max(.08,min(.48,3800/poly_count))
+                modifier.ratio=max(.22,min(.60,12000/poly_count))
         if obj.type in {"MESH","EMPTY","CURVE","FONT"}:
             obj.select_set(True)
     properties=bpy.ops.export_scene.gltf.get_rna_type().properties
@@ -511,13 +525,14 @@ def export_web_assets():
     if "use_active_scene" in properties:
         options["use_active_scene"]=True
     if "export_draco_mesh_compression_enable" in properties:
+        # Keep 15-bit position quantization so close thin surfaces (car shells/glass/interior) never collapse and flicker.
         options.update(export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=7,
-                       export_draco_position_quantization=12,export_draco_normal_quantization=8,
-                       export_draco_texcoord_quantization=10)
+                       export_draco_position_quantization=15,export_draco_normal_quantization=10,
+                       export_draco_texcoord_quantization=12)
     if "export_vertex_color" in properties:
         options["export_vertex_color"]="ACTIVE"
     if "export_image_quality" in properties:
-        options["export_image_quality"]=80
+        options["export_image_quality"]=82
     print("EXPORT OPTIONS",options,flush=True)
     assert bpy.ops.export_scene.gltf(**options)=={"FINISHED"}
     print("WEB EXPORT COMPLETE", (OUTPUT/"campus.glb").stat().st_size, flush=True)

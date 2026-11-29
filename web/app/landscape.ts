@@ -128,12 +128,10 @@ function campusSurface(material: THREE.MeshStandardMaterial, textures: SurfaceTe
       // Clean, bright sage-mint minimalist lawn palette.
       vec3 grassColor = mix(vec3(.56, .74, .59), vec3(.69, .84, .68), greening);
       grassColor *= .93 + .09 * blades + .05 * meadow;
-      float grit = texture2D(asphaltDetail, p * .12).r;
-      float concrete = texture2D(concreteDetail, p * .065).r;
-      vec3 lightConcrete = mix(original, vec3(.83, .845, .86), .58);
-      vec3 madeGround = mix(original, lightConcrete * (.94 + .09 * concrete), paved);
-      vec3 cleanRoad = vec3(.27, .295, .325) * (.92 + .11 * grit);
-      madeGround = mix(madeGround, cleanRoad, asphalt);
+      float grit = texture2D(asphaltDetail, p * .15).r;
+      float concrete = texture2D(concreteDetail, p * .082).r;
+      vec3 madeGround = original * mix(1.0, .74 + .40 * concrete, paved);
+      madeGround = mix(madeGround, original * (.52 + .36 * grit), asphalt);
       float boundary = 1e5;
       for (int i = 0; i < ${rim.length}; i++) {
         boundary = min(boundary, dot(campusRim[i], vec3(p, 1.0)));
@@ -161,15 +159,14 @@ function concreteSurface(material: THREE.MeshStandardMaterial, texture: THREE.IU
       vec3 axis = abs(normalize(cross(dFdx(p), dFdy(p))));
       axis *= axis;
       axis /= max(.01, axis.x + axis.y + axis.z);
-      vec3 coords = p * ${metal ? "vec3(.059, .11, .19)" : ".072"};
+      vec3 coords = p * ${metal ? "vec3(.059, .11, .19)" : ".081"};
       float grain = dot(axis, vec3(texture2D(buildingDetail, coords.zy).r,
         texture2D(buildingDetail, coords.xz).r, texture2D(buildingDetail, coords.xy).r));
       float weathering = texture2D(buildingDetail, p.xz * .014 + vec2(.37, .64)).r;
-      vec3 brightBase = mix(diffuseColor.rgb, vec3(.88, .895, .91), ${metal ? ".22" : ".32"});
-      diffuseColor.rgb = brightBase * (${metal ? ".88 + .10 * grain + .06 * weathering" : ".86 + .12 * grain + .06 * weathering"});
+      diffuseColor.rgb *= ${metal ? ".71 + .18 * grain + .18 * weathering" : ".54 + .45 * grain + .22 * weathering"};
     `,
     roughness: /* glsl */ `
-      roughnessFactor = clamp(roughnessFactor + (grain - .5) * ${metal ? ".18" : ".12"}, .26, .92);
+      roughnessFactor = clamp(roughnessFactor + (grain - .5) * ${metal ? ".32" : ".2"}, .24, .95);
     `,
   });
 }

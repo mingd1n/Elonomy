@@ -311,15 +311,15 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       if (theme===mode) return;
       mode=theme;
       const night=theme==="night";
-      sun.color.set(night ? "#91afff" : "#fffbf2");
-      sun.intensity = night ? .84 : 2.15;
-      sky.color.set(night ? "#8799ca" : "#f2f7ff");
-      sky.groundColor.set(night ? "#233354" : "#dfe3e8");
-      sky.intensity = night ? .51 : 1.32;
-      fill.color.set(night ? "#527bbc" : "#e3eefc");
-      fill.intensity=night ? .36 : .42;
-      scene.environmentIntensity=night ? .61 : .90;
-      renderer.toneMappingExposure=night ? 1.06 : 1.08;
+      sun.color.set(night ? "#91afff" : "#fff2dc");
+      sun.intensity = night ? .84 : 2.85;
+      sky.color.set(night ? "#8799ca" : "#dce9fb");
+      sky.groundColor.set(night ? "#233354" : "#adb5bf");
+      sky.intensity = night ? .51 : .88;
+      fill.color.set(night ? "#527bbc" : "#c6daf2");
+      fill.intensity=night ? .36 : .24;
+      scene.environmentIntensity=night ? .61 : .78;
+      renderer.toneMappingExposure=night ? 1.06 : 1.02;
       if (loaded) {
         scene.background = scene.environment = skies[theme].texture;
         haze.color.copy(skies[theme].horizon);
