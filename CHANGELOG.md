@@ -2,6 +2,14 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-11-30 · 提速 3D 加载、升级简约明亮地貌并补齐 Semi 集装箱拖挂
+
+- **Semi 拖挂与朝向**：通过 `tools/upgrade_semi.py` 在本地 `Elonomy-Orbit.blend` 中将 `Semi` 绕 Z 轴回正至 `0°`，使车头与其他 6 辆车统一朝向 `-Y`（前景镜头方向），落位于 `x=[222.5, 269.5], y=[-520.0, -316.1], z=[1.79, 68.26]`（Robovan 与光伏充电棚之间）。在 `Semi` 节点下以 Blender 几何新增现代白色集装箱拖挂 `Semi_Trailer`（含箱体倒角、侧板分缝、气动侧裙、收起支腿、尾部双轴双胎与尾灯），并升级车头珍珠白涂装与玻璃/灯组材质。
+- **3D 加载提速**：升级 `tools/prepare_web_scene.py` 的网页导出逻辑（不修改源稿高模）：导出前将 `Megapack` 下 240 个柜体合并为单网格 `Megapack_Cabinets`，对非地表/非挂车的高面数网格按网页预算减面，调优 Draco 量化精度（position 12-bit / normal 8-bit / texcoord 10-bit）并将内嵌贴图限幅至 768px。经 `tools/compact_glb.py` 压缩后，`web/public/scene/campus.glb` 由 22.2 MB 降至 **9.7 MB**（减重 56%）。
+- **前端加速与简约明亮风**：在 `web/app/layout.tsx` 加入 `campus.glb` 与 `camera.json` 的 `<link rel="preload">`；在 `web/app/world-map.tsx` 中改为并行拉取、启用 Draco worker 预加载并取消外部材质对首帧渲染的阻塞，同时提亮日间天光与曝光。在 `web/app/landscape.ts` 中将外围地壳、园区绿地、浅灰沥青与厂房表面升级为明亮干净的建筑模型质感。
+- **验证**：`npm run typecheck` 通过；在本地 `http://127.0.0.1:5173/` 强刷实测，3D 场景就绪约 **2.75 秒**，零网络/控制台错误。已通过浏览器核验白天总览、Semi 集装箱近景对齐与夜间模式切换。
+- **下一步**：如对明亮风满意，可继续微调左上角标题底衬（浅底深字）及佛州湿地草坪明度，或运行生产构建同步至私有预览。
+
 ## 2026-11-24 · 发布统一的 Starbase 入口
 
 - 通过 TypeScript 检查和生产构建。Sites 确认源码版本 `eba3360` 发布成功。[打开更新后的私有预览](https://elonomy-explorer.aglowshark1024.chatgpt.site)

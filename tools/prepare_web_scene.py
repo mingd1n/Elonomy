@@ -467,10 +467,30 @@ def export_web_assets():
     web_terrain_colors()
     export_surface_colors()
     for image in bpy.data.images:
-        if image.source=="FILE" and max(image.size)>1024:
+        if image.source=="FILE" and max(image.size)>768:
             w,h=image.size
-            scale=1024/max(w,h)
+            scale=768/max(w,h)
             image.scale(max(1,round(w*scale)),max(1,round(h*scale)))
+
+    # Merge the 240 Megapack cabinet objects into a single mesh for faster web loading and fewer draw calls.
+    mp_root = day.objects.get("Megapack")
+    if mp_root is not None:
+        mp_cabinets = [obj for obj in mp_root.children if obj.type == "MESH" and re.fullmatch(r"MP_r\d+_c\d+", obj.name)]
+        if len(mp_cabinets) > 1:
+            for obj in bpy.context.selected_objects:
+                obj.select_set(False)
+            for obj in mp_cabinets:
+                obj.select_set(True)
+            layer.objects.active = mp_cabinets[0]
+            with bpy.context.temp_override(
+                active_object=mp_cabinets[0],
+                selected_objects=mp_cabinets,
+                selected_editable_objects=mp_cabinets,
+            ):
+                bpy.ops.object.join()
+            mp_cabinets[0].name = "Megapack_Cabinets"
+            layer.update()
+
     for obj in bpy.context.selected_objects:
         obj.select_set(False)
     terrain=bpy.data.objects["Gravel terrain"]
@@ -478,9 +498,11 @@ def export_web_assets():
         if obj.hide_render or obj.hide_viewport or not obj.visible_get():
             continue
         # The paved stripes are coplanar faces in this mesh. Decimation erases them.
-        if obj.type=="MESH" and obj!=terrain and len(obj.data.polygons)>14000:
-            modifier=obj.modifiers.new("Browser mesh budget","DECIMATE")
-            modifier.ratio=max(.22,min(.62,47000/len(obj.data.polygons)))
+        if obj.type=="MESH" and obj!=terrain and not obj.name.startswith("Semi_Trailer"):
+            poly_count = len(obj.data.polygons)
+            if poly_count > 2500:
+                modifier=obj.modifiers.new("Browser mesh budget","DECIMATE")
+                modifier.ratio=max(.08,min(.48,3800/poly_count))
         if obj.type in {"MESH","EMPTY","CURVE","FONT"}:
             obj.select_set(True)
     properties=bpy.ops.export_scene.gltf.get_rna_type().properties
@@ -489,12 +511,13 @@ def export_web_assets():
     if "use_active_scene" in properties:
         options["use_active_scene"]=True
     if "export_draco_mesh_compression_enable" in properties:
-        options.update(export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=6,
-                       export_draco_position_quantization=15)
+        options.update(export_draco_mesh_compression_enable=True,export_draco_mesh_compression_level=7,
+                       export_draco_position_quantization=12,export_draco_normal_quantization=8,
+                       export_draco_texcoord_quantization=10)
     if "export_vertex_color" in properties:
         options["export_vertex_color"]="ACTIVE"
     if "export_image_quality" in properties:
-        options["export_image_quality"]=82
+        options["export_image_quality"]=80
     print("EXPORT OPTIONS",options,flush=True)
     assert bpy.ops.export_scene.gltf(**options)=={"FINISHED"}
     print("WEB EXPORT COMPLETE", (OUTPUT/"campus.glb").stat().st_size, flush=True)

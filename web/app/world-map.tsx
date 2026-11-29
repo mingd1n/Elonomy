@@ -176,7 +176,8 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
 
     const draco = new DRACOLoader();
     draco.setDecoderPath("/scene/draco/");
-    draco.setWorkerLimit(2);
+    draco.setWorkerLimit(Math.min(4, Math.max(2, navigator.hardwareConcurrency || 2)));
+    draco.preload();
     const gltf = new GLTFLoader().setDRACOLoader(draco);
     const controller = new AbortController();
     const fail = () => {
@@ -186,13 +187,15 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     };
     async function readModel() {
       try {
-        const config = await fetch("/scene/camera.json",{signal:controller.signal});
+        const [config, file] = await Promise.all([
+          fetch("/scene/camera.json", { signal: controller.signal }),
+          fetch("/scene/campus.glb", { signal: controller.signal }),
+        ]);
         if (!config.ok) throw new Error("场景参数不可用");
+        if (!file.ok) throw new Error("地图资源不可用");
         home = await config.json();
         if (!alive) return;
         updateSize(true);
-        const file = await fetch("/scene/campus.glb",{signal:controller.signal});
-        if (!file.ok) throw new Error("地图资源不可用");
         const length = Number(file.headers.get("content-length"));
         const reader = file.body?.getReader();
         let binary: ArrayBuffer;
@@ -214,7 +217,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
           reader?.releaseLock();
           binary = await file.arrayBuffer();
         }
-        const [data] = await Promise.all([gltf.parseAsync(binary, "/scene/"), landscape.ready]);
+        const data = await gltf.parseAsync(binary, "/scene/");
         if (!alive) {
           disposeModel(data.scene);
           return;
@@ -308,15 +311,15 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       if (theme===mode) return;
       mode=theme;
       const night=theme==="night";
-      sun.color.set(night ? "#91afff" : "#fff1dc");
-      sun.intensity = night ? .84 : 2.40;
-      sky.color.set(night ? "#8799ca" : "#c7ddfa");
-      sky.groundColor.set(night ? "#233354" : "#857765");
-      sky.intensity = night ? .51 : .87;
-      fill.color.set(night ? "#527bbc" : "#c2d6ed");
-      fill.intensity=night ? .36 : .22;
-      scene.environmentIntensity=night ? .61 : .79;
-      renderer.toneMappingExposure=night ? 1.06 : 1.01;
+      sun.color.set(night ? "#91afff" : "#fffbf2");
+      sun.intensity = night ? .84 : 2.15;
+      sky.color.set(night ? "#8799ca" : "#f2f7ff");
+      sky.groundColor.set(night ? "#233354" : "#dfe3e8");
+      sky.intensity = night ? .51 : 1.32;
+      fill.color.set(night ? "#527bbc" : "#e3eefc");
+      fill.intensity=night ? .36 : .42;
+      scene.environmentIntensity=night ? .61 : .90;
+      renderer.toneMappingExposure=night ? 1.06 : 1.08;
       if (loaded) {
         scene.background = scene.environment = skies[theme].texture;
         haze.color.copy(skies[theme].horizon);

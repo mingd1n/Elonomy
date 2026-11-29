@@ -20,15 +20,15 @@ function desertGeometry() {
     475, 602, 753, 934, 1150, 1410, 1740, 2130, 2620, 3260, 4120, 5270, 6900, 9150, 12500];
   const vertices = [], faces = [];
   for (const distance of bands) {
-    const rise = THREE.MathUtils.smoothstep(distance, 17, 395);
-    const height = 16 + 85 * THREE.MathUtils.smoothstep(distance, 120, 1760);
+    const rise = THREE.MathUtils.smoothstep(distance, 24, 520);
+    const height = 4 + 18 * THREE.MathUtils.smoothstep(distance, 180, 2200);
     for (const point of contour) {
       const { x, y: z } = point.clone().addScaledVector(point.clone().sub(center).normalize(), distance);
-      const ridges = .52 * Math.sin(x * .0039 + z * .0027)
-        + .27 * Math.cos(x * .0089 - z * .0044 + Math.sin(z * .0065))
-        + .16 * Math.sin(z * .014 + x * .013) + .09 * Math.cos(x * .025 - z * .018);
+      const ridges = .52 * Math.sin(x * .0032 + z * .0022)
+        + .27 * Math.cos(x * .0072 - z * .0036 + Math.sin(z * .0052))
+        + .14 * Math.sin(z * .011 + x * .010);
       // Meet the edge just below the Blender ground surface at 1.72.
-      vertices.push(x, THREE.MathUtils.lerp(1.48, 9.92 + height * ridges, rise), z);
+      vertices.push(x, THREE.MathUtils.lerp(1.52, 2.8 + height * ridges, rise), z);
     }
   }
   const count = contour.length;
@@ -95,13 +95,14 @@ const groundVariation = /* glsl */ `
 const earth = groundVariation + /* glsl */ `
   uniform sampler2D earthDetail;
   vec3 desertGround(vec2 p) {
-    vec2 geology = (p + p.yx * vec2(.42, -.42)) * vec2(.0043, .0019);
+    vec2 geology = (p + p.yx * vec2(.35, -.35)) * vec2(.0032, .0016);
     float strata = groundVariation(geology + 13.0);
-    float fans = groundVariation(geology * 3.1 + 21.0);
-    float folds = texture2D(earthDetail, (p + vec2(650.0, 204.0)) * .0047).r;
-    float stones = texture2D(earthDetail, p * .063).r;
-    float patina = smoothstep(.07, .93, .50 * strata + .25 * fans + .25 * folds);
-    return mix(vec3(.214, .134, .072), vec3(.49, .356, .216), patina) * mix(.83, 1.17, stones);
+    float fans = groundVariation(geology * 2.6 + 21.0);
+    float folds = texture2D(earthDetail, (p + vec2(650.0, 204.0)) * .0038).r;
+    float stones = texture2D(earthDetail, p * .045).r;
+    float patina = smoothstep(.12, .88, .52 * strata + .28 * fans + .20 * folds);
+    // Clean, bright architectural-model pale warm alabaster / light stone shell.
+    return mix(vec3(.82, .835, .848), vec3(.935, .94, .946), patina) * mix(.965, 1.025, stones);
   }
 `;
 
@@ -121,20 +122,23 @@ function campusSurface(material: THREE.MeshStandardMaterial, textures: SurfaceTe
       float grass = smoothstep(.014, .042, original.g - original.r) * smoothstep(.02, .05, original.g - original.b);
       float paved = smoothstep(.033, .11, original.g) * (1.0 - smoothstep(.36, .63, original.g));
       float asphalt = 1.0 - smoothstep(.034, .079, max(max(original.r, original.g), original.b));
-      float blades = texture2D(grassDetail, p * .117).r;
-      float meadow = .62 * groundVariation(p * .012 + 37.0) + .38 * groundVariation(p * .041);
-      float greening = smoothstep(.17, .83, meadow);
-      vec3 grassColor = mix(original * vec3(1.38, 1.04, .77), original * vec3(.58, 1.01, .63), greening);
-      grassColor *= .78 + .42 * blades + .22 * meadow;
-      float grit = texture2D(asphaltDetail, p * .16).r;
-      float concrete = texture2D(concreteDetail, p * .082).r;
-      vec3 madeGround = original * mix(1.0, .72 + .42 * concrete, paved);
-      madeGround = mix(madeGround, original * (.47 + .40 * grit), asphalt);
+      float blades = texture2D(grassDetail, p * .085).r;
+      float meadow = .65 * groundVariation(p * .010 + 37.0) + .35 * groundVariation(p * .032);
+      float greening = smoothstep(.18, .82, meadow);
+      // Clean, bright sage-mint minimalist lawn palette.
+      vec3 grassColor = mix(vec3(.56, .74, .59), vec3(.69, .84, .68), greening);
+      grassColor *= .93 + .09 * blades + .05 * meadow;
+      float grit = texture2D(asphaltDetail, p * .12).r;
+      float concrete = texture2D(concreteDetail, p * .065).r;
+      vec3 lightConcrete = mix(original, vec3(.83, .845, .86), .58);
+      vec3 madeGround = mix(original, lightConcrete * (.94 + .09 * concrete), paved);
+      vec3 cleanRoad = vec3(.27, .295, .325) * (.92 + .11 * grit);
+      madeGround = mix(madeGround, cleanRoad, asphalt);
       float boundary = 1e5;
       for (int i = 0; i < ${rim.length}; i++) {
         boundary = min(boundary, dot(campusRim[i], vec3(p, 1.0)));
       }
-      float blend = smoothstep(3.0, 57.0, boundary + 28.0 * (groundVariation(p * .062) - .5));
+      float blend = smoothstep(2.0, 42.0, boundary + 16.0 * (groundVariation(p * .048) - .5));
       vec3 sand = desertGround(p);
       vec3 bank = mix(sand, grassColor, blend);
       float seam = (1.0 - smoothstep(.15, 2.0, boundary)) * smoothstep(1.24, 1.49, surfacePosition.y);
@@ -157,14 +161,15 @@ function concreteSurface(material: THREE.MeshStandardMaterial, texture: THREE.IU
       vec3 axis = abs(normalize(cross(dFdx(p), dFdy(p))));
       axis *= axis;
       axis /= max(.01, axis.x + axis.y + axis.z);
-      vec3 coords = p * ${metal ? "vec3(.059, .11, .19)" : ".081"};
+      vec3 coords = p * ${metal ? "vec3(.059, .11, .19)" : ".072"};
       float grain = dot(axis, vec3(texture2D(buildingDetail, coords.zy).r,
         texture2D(buildingDetail, coords.xz).r, texture2D(buildingDetail, coords.xy).r));
       float weathering = texture2D(buildingDetail, p.xz * .014 + vec2(.37, .64)).r;
-      diffuseColor.rgb *= ${metal ? ".71 + .18 * grain + .18 * weathering" : ".54 + .45 * grain + .22 * weathering"};
+      vec3 brightBase = mix(diffuseColor.rgb, vec3(.88, .895, .91), ${metal ? ".22" : ".32"});
+      diffuseColor.rgb = brightBase * (${metal ? ".88 + .10 * grain + .06 * weathering" : ".86 + .12 * grain + .06 * weathering"});
     `,
     roughness: /* glsl */ `
-      roughnessFactor = clamp(roughnessFactor + (grain - .5) * ${metal ? ".32" : ".2"}, .24, .95);
+      roughnessFactor = clamp(roughnessFactor + (grain - .5) * ${metal ? ".18" : ".12"}, .26, .92);
     `,
   });
 }
@@ -175,16 +180,17 @@ function plantedSurface(material: THREE.MeshStandardMaterial, texture: THREE.IUn
     uniforms: { grassDetail: texture },
     declarations: groundVariation + "uniform sampler2D grassDetail;",
     color: /* glsl */ `
-      float tufts = texture2D(grassDetail, surfacePosition.xz * .079).r;
-      float patches = groundVariation(surfacePosition.xz * .067);
-      diffuseColor.rgb *= vec3(.82, 1.02, .71) * (.65 + .41 * tufts + .41 * patches);
+      float tufts = texture2D(grassDetail, surfacePosition.xz * .065).r;
+      float patches = groundVariation(surfacePosition.xz * .048);
+      vec3 cleanLawn = mix(vec3(.58, .75, .60), vec3(.70, .84, .69), patches);
+      diffuseColor.rgb = cleanLawn * (.94 + .09 * tufts);
     `,
   });
 }
 
 function waterSurface(material: THREE.MeshStandardMaterial, seconds: THREE.IUniform<number>) {
-  material.roughness = .19;
-  material.color.multiply(new THREE.Color(.65, .84, .94));
+  material.roughness = .16;
+  material.color.setRGB(.54, .77, .89);
   projectSurface(material, {
     name: "estuary-and-lakes",
     uniforms: { rippleTime: seconds },
@@ -275,10 +281,10 @@ export function makeLandscape(anisotropy: number) {
 export function outdoorSky(night: boolean, sun: THREE.Vector3) {
   const width = 256, height = 128;
   const values = new Uint16Array(width * height * 4);
-  const horizon = new THREE.Color(night ? "#313e58" : "#b0bcca");
-  const zenith = new THREE.Color(night ? "#071225" : "#537fa9");
-  const ground = new THREE.Color(night ? "#191e26" : "#80705d");
-  const sunColor = new THREE.Color(night ? "#86a9ff" : "#ffe6bf");
+  const horizon = new THREE.Color(night ? "#313e58" : "#edf1f5");
+  const zenith = new THREE.Color(night ? "#071225" : "#b9d2ea");
+  const ground = new THREE.Color(night ? "#191e26" : "#e3e6ea");
+  const sunColor = new THREE.Color(night ? "#86a9ff" : "#fff7e8");
   const color = new THREE.Color();
   const direction = new THREE.Vector3();
   for (let y = 0; y < height; y++) {
