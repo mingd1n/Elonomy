@@ -9,4 +9,11 @@
 - Starbase 使用 `starbase` 作为统一展品 ID。三个 GLB 场区 ID 可打开同一卡片的对应分区，也可查询该处动态。`/api/updates?product=starbase` 汇总三处动态。
 - `/credits` 记录 3D 作者、授权、纹理来源和动态来源。四张实拍材质来自 Poly Haven CC0，使用原始漫反射图的灰度细节。原始参考素材、Blender 工程和授权待确认的原始 HLS 模型保存在本机。
 
+## 演示和读者功能
+
+- 地图从首页预取 GLB。动态分辨率和静态视图按需重绘控制渲染成本，手机上的标签按空间避让。星舰演示以原有三维对象和缓动曲线表现升空与回落。
+- 「我的关注」用浏览器本地存储保存最多三项，用现有动态数据筛选。订阅页面展示 ¥5/月、¥11/月方案，周边展示上架状态。
+- 私有预览使用 Sites 管理的 ChatGPT 身份。第三方 OAuth 需支持相应回调和会话的托管环境、HTTPS 域名和提供商应用凭据。GitHub、Google 基础登录文档未列按次费用。X 的 `/2/users/me` 属于按资源计费的用户查询。[GitHub OAuth](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app) · [Google 登录](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) · [X API 定价](https://docs.x.com/x-api/getting-started/pricing)
+- 正式收款需商户账户、可用收款方式、服务端会员权益记录和支付回调。支付流程可先在沙盒测试。[Stripe 沙盒](https://docs.stripe.com/testing-use-cases) · [Stripe Billing 定价](https://stripe.com/billing/pricing)
+
 从仓库根目录使用 `blender -b Elonomy-Orbit.blend --python tools/prepare_web_scene.py -- /tmp/elonomy-web --export-only` 重导网页模型。`--export-only` 沿用已建模的 Blender 场景。主地皮的草地、道路、标线共用分区网格，网页导出时保留这些共面的面。使用 `python3 tools/compact_glb.py /tmp/elonomy-web/campus.glb web/public/scene/campus.glb` 压缩模型内嵌贴图。

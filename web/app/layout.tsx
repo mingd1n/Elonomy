@@ -7,11 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="zh-Hans">
-    <head>
-      <link rel="preload" href="/scene/camera.json" as="fetch" crossOrigin="anonymous" />
-      <link rel="preload" href="/scene/campus.glb" as="fetch" crossOrigin="anonymous" />
-    </head>
-    <body>{children}</body>
-  </html>;
+  return <html lang="zh-Hans"><body>{children}</body></html>;
 }

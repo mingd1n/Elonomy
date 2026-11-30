@@ -8,14 +8,16 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { byId, catalog, catalogProductId, groups, starbaseSites, type Group } from "../lib/catalog";
 import { Box, LoaderCircle } from "lucide-react";
 import { makeLandscape, outdoorSky } from "./landscape";
+import { makeFlightDemo } from "./flight-demo";
 
 type Theme = "day" | "night";
 type CameraSpec = { position: [number, number, number]; target: [number, number, number]; verticalFov: number; cameraAspect: number };
 type Hover = { id: string; x: number; y: number };
 type MapStatus = "loading" | "ready" | "fallback";
-type Orbit = { object: THREE.Object3D; origin: THREE.Vector3; x: number; y: number; bob: number; seconds: number };
+type Orbit = { object: THREE.Object3D; origin: THREE.Vector3; orientation: THREE.Quaternion; spin: boolean; x: number; y: number; bob: number; seconds: number };
+type TagBounds = { left: number; top: number; right: number; bottom: number };
 
-export type MapControls = { zoom: (amount: number) => void; reset: () => void; locate: (id: string) => boolean };
+export type MapControls = { zoom: (amount: number) => void; reset: () => void; locate: (id: string) => boolean; launchStarship: () => void };
 type Props = {
   theme: Theme;
   paused: boolean;
@@ -35,6 +37,8 @@ const titles: Record<string,string> = {
   boring_loop: "Boring Loop", moon: "月球", fsd_supervised: "FSD", neuralink_r1: "R1 手术机器人",
   starship_hls: "HLS 着陆器", starlink_mobile: "Starlink 直连",
 };
+const tagOrder = [...new Set(["starbase", "megapack", "moon", "cybercab", "boring_loop", "colossus",
+  "terafab", "gigafactory", "x_platform", "telepathy_n1", "tesla_ai_chip", ...catalog.map(product => product.id)])];
 
 export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, ref) {
   const mount = useRef<HTMLDivElement>(null);
@@ -51,6 +55,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     zoom: factor => engine.current?.zoom(factor),
     reset: () => engine.current?.reset(),
     locate: id => engine.current?.locate(id) ?? false,
+    launchStarship: () => engine.current?.launchStarship(),
   }), []);
 
   useEffect(() => {
@@ -132,8 +137,13 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     const pickGroups: { id: string; group: Group; box: THREE.Box3; meshes: THREE.Mesh[] }[] = [];
     const orbits: Orbit[] = [];
     const orbitOffset = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
+    const spin = new THREE.Quaternion();
+    let flight: ReturnType<typeof makeFlightDemo>;
     const tagCache = new Map<string, { x: number; y: number; show: boolean }>();
+    const tagSizes = new Map<HTMLButtonElement, { width: number; height: number }>();
     let restoreDprTimer: ReturnType<typeof setTimeout> | undefined;
+    let needsRender = true;
     let alive = true;
     let frame = 0;
     let width = 0;
@@ -153,6 +163,9 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     const projected = new THREE.Vector3();
     const uv = new THREE.Vector2();
     const canvas = renderer.domElement;
+    const invalidate = () => { needsRender = true; };
+    controls.addEventListener("change", invalidate);
+    void landscape.ready.then(invalidate);
 
     function setInteractiveResolution(active: boolean) {
       if (restoreDprTimer) {
@@ -164,6 +177,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         currentDpr = next;
         renderer.setPixelRatio(currentDpr);
         if (width > 0 && height > 0) renderer.setSize(width, height, false);
+        invalidate();
       }
     }
     const onControlsStart = () => setInteractiveResolution(true);
@@ -179,6 +193,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       const w = Math.max(element.clientWidth, 1), h = Math.max(element.clientHeight, 1);
       width = w;
       height = h;
+      tagSizes.clear();
       camera.aspect = w / h;
       const vfov = home?.verticalFov ?? 27;
       const minimum = home?.cameraAspect ?? 16/9;
@@ -189,6 +204,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       camera.fov = Math.min(camera.fov, 76);
       camera.updateProjectionMatrix();
       renderer.setSize(w,h,false);
+      invalidate();
       if (reset && home) {
         camera.position.fromArray(home.position);
         controls.target.fromArray(home.target);
@@ -256,7 +272,8 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
             if (!roots.has(id) || anchorPriority[id] === obj.name) roots.set(id,obj);
           }
           if (typeof obj.userData.orbit_x === "number") {
-            orbits.push({ object: obj, origin:obj.position.clone(), x:obj.userData.orbit_x, y:obj.userData.orbit_y,
+            orbits.push({ object: obj, origin:obj.position.clone(), orientation:obj.quaternion.clone(),
+              spin: /Starlink|Starmind/.test(obj.name), x:obj.userData.orbit_x, y:obj.userData.orbit_y,
               bob:obj.userData.orbit_bob, seconds:obj.userData.orbit_seconds });
           }
         });
@@ -308,6 +325,11 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         landscape.terrain.updateMatrix();
         landscape.terrain.matrixAutoUpdate = false;
         scene.add(landscape.terrain, loaded);
+        flight = makeFlightDemo(loaded, scene, () => {
+          sun.shadow.needsUpdate = true;
+          canvas.dataset.flight = flight?.playing ? "playing" : "idle";
+          invalidate();
+        });
         scene.fog = haze;
         mode = undefined;
         for (const obj of new Set(roots.values())) {
@@ -351,6 +373,12 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       reset() {
         if (home) focus = { position:new THREE.Vector3(...home.position), target:new THREE.Vector3(...home.target) };
       },
+      launchStarship() {
+        if (home && flight && !flight.playing) {
+          this.reset();
+          flight.start();
+        }
+      },
     };
 
     function light(theme: Theme) {
@@ -372,6 +400,54 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       }
       for (const lamp of washes) lamp.intensity=night ? 138000 : 0;
       sun.shadow.needsUpdate=true;
+      invalidate();
+    }
+
+    function measureTags() {
+      const buttons = [...tagRefs.current.values()].filter(button => !tagSizes.has(button));
+      for (const button of buttons) {
+        button.style.visibility = "hidden";
+        button.hidden = false;
+      }
+      for (const button of buttons) {
+        tagSizes.set(button, { width: button.offsetWidth, height: button.offsetHeight });
+      }
+      for (const button of buttons) button.style.removeProperty("visibility");
+      if (buttons.length) tagCache.clear();
+    }
+
+    function drawTags() {
+      if (tagSizes.size < tagRefs.current.size) measureTags();
+      const occupied: TagBounds[] = [];
+      const selected = current.current.selected;
+      const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.exhibit : undefined;
+      const order = [focused, selected, ...tagOrder];
+      const gap = width <= 600 ? 4 : 2;
+      for (const [index, id] of order.entries()) {
+        if (!id || (index === 1 && id === focused) || (index > 1 && (id === focused || id === selected))) continue;
+        const button = tagRefs.current.get(id);
+        const root = roots.get(id);
+        if (!button || !root?.userData.marker) continue;
+        const size = tagSizes.get(button);
+        if (!size) continue;
+        anchor.copy(root.userData.marker);
+        projected.copy(root.localToWorld(anchor)).project(camera);
+        const x = (projected.x / 2 + .5) * width + (id === "moon" ? 36 : 0);
+        const y = (-projected.y / 2 + .5) * height + (id === "moon" ? 22 : 0);
+        const bounds = { left: x - size.width / 2 - gap, right: x + size.width / 2 + gap,
+          top: y - 1.1 * size.height - gap, bottom: y - .1 * size.height + gap };
+        const show = projected.z < 1 && projected.z > -1 && bounds.left >= 0 && bounds.right <= width &&
+          bounds.top >= 0 && bounds.bottom <= height &&
+          (selected === id || current.current.group === "all" || current.current.group === byId[id]?.group) &&
+          !occupied.some(box => bounds.left < box.right && bounds.right > box.left && bounds.top < box.bottom && bounds.bottom > box.top);
+        if (show) occupied.push(bounds);
+        const prev = tagCache.get(id);
+        if (!prev || prev.show !== show) button.hidden = !show;
+        if (show && (!prev || !prev.show || Math.abs(prev.x - x) > .35 || Math.abs(prev.y - y) > .35)) {
+          button.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%, -110%)`;
+          tagCache.set(id, { x, y, show });
+        } else if (!prev || prev.show !== show) tagCache.set(id, { x, y, show });
+      }
     }
 
     function draw(time: number) {
@@ -381,7 +457,8 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       previous=time;
       if (document.visibilityState==="hidden") return;
       light(current.current.theme);
-      if (!current.current.paused) seconds+=dt;
+      const orbiting = !current.current.paused;
+      if (orbiting) seconds+=dt;
       landscape.seconds.value = seconds;
       for (const orbit of orbits) {
         const angle=-Math.PI*2*seconds/orbit.seconds;
@@ -389,34 +466,21 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
           orbit.x*(Math.cos(angle)-1), orbit.bob*Math.sin(angle), -orbit.y*Math.sin(angle)
         );
         orbit.object.position.copy(orbit.origin).add(orbitOffset);
+        if (orbit.spin) orbit.object.quaternion.copy(orbit.orientation).premultiply(spin.setFromAxisAngle(up, seconds * .19));
       }
+      const flying = flight?.playing === true;
+      if (flying) flight?.update(dt);
       if (focus) {
         camera.position.lerp(focus.position,.11);
         controls.target.lerp(focus.target,.11);
         if (camera.position.distanceToSquared(focus.position)<.18) focus=undefined;
       }
       controls.update();
-      renderer.render(scene,camera);
-      for (const [id,button] of tagRefs.current) {
-        const root = roots.get(id);
-        if (!root?.userData.marker) continue;
-        anchor.copy(root.userData.marker);
-        projected.copy(root.localToWorld(anchor)).project(camera);
-        const x=(projected.x/2+.5)*width+(id==="moon" ? 36 : 0);
-        const y=(-projected.y/2+.5)*height+(id==="moon" ? 22 : 0);
-        const show=projected.z<1 && projected.z>-1 && x>24 && x<width-24 && y>14 && y<height-18 &&
-          (current.current.selected===id || current.current.group==="all" || current.current.group===byId[id]?.group);
-        const prev = tagCache.get(id);
-        if (!prev || prev.show !== show) {
-          button.hidden = !show;
-        }
-        if (show && (!prev || !prev.show || Math.abs(prev.x - x) > 0.35 || Math.abs(prev.y - y) > 0.35)) {
-          button.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%, -110%)`;
-          tagCache.set(id, { x, y, show });
-        } else if (!prev || prev.show !== show) {
-          tagCache.set(id, { x, y, show });
-        }
+      if (needsRender || (loaded && orbiting) || flying) {
+        renderer.render(scene,camera);
+        needsRender = false;
       }
+      drawTags();
     }
     frame=requestAnimationFrame(draw);
 
@@ -472,6 +536,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       if (restoreDprTimer) clearTimeout(restoreDprTimer);
       controls.removeEventListener("start", onControlsStart);
       controls.removeEventListener("end", onControlsEnd);
+      controls.removeEventListener("change", invalidate);
       controller.abort();
       cancelAnimationFrame(frame);
       resize.disconnect();
@@ -504,7 +569,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       {labels.map(id => <button key={id} ref={button=>{
         if (button) tagRefs.current.set(id,button);
         else tagRefs.current.delete(id);
-      }} className={`marker ${props.selected===id?"is-picked":""}`} style={{"--marker":groups[byId[id]!.group].color} as CSSProperties}
+      }} data-exhibit={id} className={`marker ${props.selected===id?"is-picked":""}`} style={{"--marker":groups[byId[id]!.group].color} as CSSProperties}
         onClick={()=>props.onOpen(id)} hidden aria-label={`查看 ${titles[id]??byId[id]!.name} 的动态`}>
         <span/>{titles[id]??byId[id]!.name}
       </button>)}

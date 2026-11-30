@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Link2, Box, Clock3, Crosshair, Globe2, Layers3, Map as MapIcon, Minus, MoonStar, Newspaper,
-  Pause, Play, Plus, RotateCcw, Search, Sun, X } from "lucide-react";
+import { Link2, Box, CircleUserRound, Clock3, Crosshair, Globe2, Layers3, Map as MapIcon, Minus, MoonStar, Newspaper,
+  Pause, Play, Plus, Rocket, RotateCcw, Search, Star, Sun, X } from "lucide-react";
 import { WorldMap, type MapControls } from "./world-map";
+import { ExperiencePanel, experienceTitles, type ExperiencePanelName } from "./experience-panel";
 import { byId, catalog, catalogProductId, groups, starbaseSites, vehicleFsd, type Group } from "../lib/catalog";
 import { baseline, type Update, type UpdateList } from "../lib/updates";
 
-type Panel = "product" | "updates" | "catalog" | null;
+type Panel = "product" | "updates" | "catalog" | "following" | ExperiencePanelName | null;
 type Theme = "day" | "night";
 type Category = "all" | Group;
+const followLimit = 3;
+const followStorageKey = "elonomy-followed-exhibits";
 const date = (input: string) => input.slice(0,10).replaceAll("-", ".");
 const time = (input: string) => new Intl.DateTimeFormat("zh-CN", {
   month: "numeric", day: "numeric", hour:"2-digit", minute:"2-digit", timeZone:"Asia/Shanghai",
@@ -26,6 +29,7 @@ export default function Explorer() {
   const [ready,setReady] = useState(false);
   const [nodeIds,setNodeIds] = useState<string[]>([]);
   const [news,setNews] = useState<UpdateList>({ items:baseline,checkedAt:null,sources:[] });
+  const [followed,setFollowed] = useState<string[]>([]);
   const map = useRef<MapControls>(null);
   const input = useRef<HTMLInputElement>(null);
   const op = useRef<HTMLElement | null>(null);
@@ -54,12 +58,20 @@ export default function Explorer() {
   }
 
   useEffect(() => {
-    const saved=localStorage.getItem("elonomy-theme");
-    if (saved==="night") setTheme("night");
     const reduce=matchMedia("(prefers-reduced-motion: reduce)");
     setPaused(reduce.matches);
     const id=new URL(location.href).searchParams.get("product");
     if (id && Object.hasOwn(byId,catalogProductId(id))) openProduct(id);
+    try {
+      if (localStorage.getItem("elonomy-theme")==="night") setTheme("night");
+      const stored: unknown = JSON.parse(localStorage.getItem(followStorageKey) ?? "[]");
+      if (Array.isArray(stored)) {
+        const ids = stored.filter((value): value is string => typeof value === "string").map(catalogProductId);
+        setFollowed([...new Set(ids.filter(id => Object.hasOwn(byId,id)))].slice(0,followLimit));
+      }
+    } catch {
+      // The map and in-session follows remain usable when storage is unavailable.
+    }
     const controller = new AbortController();
     const load = async () => {
       try {
@@ -99,12 +111,24 @@ export default function Explorer() {
 
   function lighting(next: Theme) {
     setTheme(next);
-    localStorage.setItem("elonomy-theme",next);
+    try { localStorage.setItem("elonomy-theme",next); } catch { /* In-session theme is already updated. */ }
+  }
+
+  function toggleFollow(id: string) {
+    const active = followed.includes(id);
+    if (!active && followed.length >= followLimit) return;
+    const next = active ? followed.filter(item=>item!==id) : [...followed,id];
+    setFollowed(next);
+    try { localStorage.setItem(followStorageKey,JSON.stringify(next)); } catch { /* In-session state is already updated. */ }
   }
 
   const product = selected ? byId[catalogProductId(selected)] : undefined;
   const activeSite = product?.id === "starbase" ? starbaseSites.find(site => site.id === selected) ?? starbaseSites[0] : undefined;
   const exhibitId = activeSite?.id ?? product?.id;
+  const isFollowed = !!product && followed.includes(product.id);
+  const canFollow = isFollowed || followed.length < followLimit;
+  const panelTitle = product?.name ?? (panel === "updates" ? "最新动态" : panel === "catalog" ? "查找展品" :
+    panel === "following" ? "我的关注" : panel && panel !== "product" ? experienceTitles[panel] : "展品详情");
   const matching = useMemo(() => {
     const query=search.trim().toLowerCase();
     return catalog.filter(product=>(group==="all" || product.group===group) &&
@@ -113,6 +137,7 @@ export default function Explorer() {
   },[group,search]);
   const latest = useMemo(() => news.items.filter(item=>group==="all" ||
     item.product_ids.some(id=>byId[catalogProductId(id)]?.group===group)),[news.items,group]);
+  const followedNews = useMemo(() => news.items.filter(item=>item.product_ids.some(id=>followed.includes(catalogProductId(id)))),[news.items,followed]);
   const feature = news.items.find(item=>item.id==="tesla-fsd-v15") ?? baseline[0];
   const previews = useMemo(() => {
     const titles: Record<string,string> = {};
@@ -136,11 +161,14 @@ export default function Explorer() {
         <span className="brand-sub">生态地图</span>
       </a>
       <nav className="top-nav" aria-label="站点导航">
-        <button className={panel!=="updates" ? "active" : ""} onClick={()=>{close();map.current?.reset();}}>
+        <button className={!panel || panel==="product" ? "active" : ""} aria-label="探索地图" onClick={()=>{close();map.current?.reset();}}>
           <MapIcon size={16}/> <span>探索地图</span>
         </button>
-        <button className={panel==="updates" ? "active" : ""} onClick={()=>openPanel("updates")}>
+        <button className={panel==="updates" ? "active" : ""} aria-label="最新动态" onClick={()=>openPanel("updates")}>
           <Newspaper size={16}/> <span>最新动态</span>
+        </button>
+        <button className={panel==="following" ? "active follow-nav" : "follow-nav"} aria-label="我的关注" title="我的关注" onClick={()=>openPanel("following")}>
+          <Star size={16}/> <span>我的关注</span>
         </button>
       </nav>
       <div className="top-actions">
@@ -151,6 +179,9 @@ export default function Explorer() {
           <button aria-label="白天模式" title="白天模式" aria-pressed={theme==="day"} onClick={()=>lighting("day")}><Sun size={17}/></button>
           <button aria-label="夜间模式" title="夜间模式" aria-pressed={theme==="night"} onClick={()=>lighting("night")}><MoonStar size={16}/></button>
         </div>
+        <button className="account-button" aria-label="登录" title="登录" aria-expanded={panel==="account"} onClick={()=>openPanel("account")}>
+          <CircleUserRound size={17}/><span>登录</span>
+        </button>
       </div>
     </header>
 
@@ -168,6 +199,9 @@ export default function Explorer() {
       </button>
 
       <div className="map-tools" aria-label="地图操作">
+        <button className="launch-control" disabled={!ready} aria-label="播放星舰演示" onClick={()=>map.current?.launchStarship()}>
+          <Rocket size={16} aria-hidden="true"/><span>星舰演示</span>
+        </button>
         <div className="tool-stack">
           <button disabled={!ready} aria-label="放大地图" title="放大" onClick={()=>map.current?.zoom(.80)}><Plus size={18}/></button>
           <button disabled={!ready} aria-label="缩小地图" title="缩小" onClick={()=>map.current?.zoom(1.25)}><Minus size={18}/></button>
@@ -179,13 +213,13 @@ export default function Explorer() {
         </button>
       </div>
 
-      {panel && <aside className="side-panel" aria-label={product?.name ?? (panel==="updates"?"最新动态":"展品目录")}>
+      {panel && <aside className="side-panel" aria-label={panel==="catalog" ? "展品目录" : panelTitle}>
         <div className="panel-header">
           <div>
-            <span className="panel-kicker">{product?
+            {(product || panel==="catalog" || panel==="updates") && <span className="panel-kicker">{product?
               <><i style={{"--source-color":groups[product.group].color} as CSSProperties}/>{groups[product.group].label} · {product.type}</>:
-              panel==="catalog" ? <><Layers3 size={14}/> 展品目录</>:<><Newspaper size={14}/> 产品动态</>}</span>
-            <h2>{product?.name ?? (panel==="updates"?"最新动态":"查找展品")}</h2>
+              panel==="catalog" ? <><Layers3 size={14}/> 展品目录</>:<><Newspaper size={14}/> 产品动态</>}</span>}
+            <h2>{panelTitle}</h2>
           </div>
           <button className="close" onClick={close} aria-label="关闭侧栏"><X size={20}/></button>
         </div>
@@ -196,9 +230,14 @@ export default function Explorer() {
                 onClick={()=>setSelected(site.id)}>{site.name}</button>)}
             </div>}
             <p className="product-summary">{activeSite?.description ?? product.description}</p>
-            {exhibitId && nodeIds.includes(exhibitId) && <button className="locate" onClick={()=>map.current?.locate(exhibitId)}>
-              <Crosshair size={15}/>{activeSite ? "定位场区" : "定位展品"}
-            </button>}
+            <div className="product-actions">
+              {exhibitId && nodeIds.includes(exhibitId) && <button className="locate" onClick={()=>map.current?.locate(exhibitId)}>
+                <Crosshair size={15}/>{activeSite ? "定位场区" : "定位展品"}
+              </button>}
+              <button className="locate follow-button" aria-pressed={isFollowed} disabled={!canFollow} onClick={()=>toggleFollow(product.id)}>
+                <Star size={15}/>{isFollowed ? "已关注" : canFollow ? "关注展品" : "已达关注上限"}
+              </button>
+            </div>
             <div className="panel-section">
               <h3>最近动态</h3>
               {direct.length ? direct.slice(0,6).map(update=><NewsCard key={update.id} update={update}/>) :
@@ -228,6 +267,25 @@ export default function Explorer() {
             {latest.length ? latest.slice(0,30).map(update=><NewsCard key={update.id} update={update}
               showProduct onProduct={openProduct}/>) : <p className="empty">这个分类暂无已核实的新动态。</p>}
           </>}
+
+          {panel==="following" && <>
+            <p className="product-summary">已关注 {followed.length} / {followLimit} 个展品，记录保存在当前浏览器。</p>
+            {followed.length ? <>
+              <ul className="followed-list">
+                {followed.map(id => <li key={id}>
+                  <button className="followed-exhibit" onClick={()=>openProduct(id)}>{byId[id]?.name}</button>
+                  <button className="locate" onClick={()=>toggleFollow(id)} aria-label={`取消关注 ${byId[id]?.name}`}>取消关注</button>
+                </li>)}
+              </ul>
+              <div className="panel-section">
+                <h3>已关注展品动态</h3>
+                {followedNews.length ? followedNews.slice(0,30).map(update=><NewsCard key={update.id} update={update}
+                  showProduct onProduct={openProduct}/>) : <p className="empty">已关注的展品暂无已核实的新动态。</p>}
+              </div>
+            </> : <button className="locate" onClick={()=>openPanel("catalog")}><Search size={15}/>查找展品</button>}
+          </>}
+
+          {(panel==="account" || panel==="membership" || panel==="shop") && <ExperiencePanel panel={panel}/>}
         </div>
       </aside>}
     </section>
@@ -239,7 +297,12 @@ export default function Explorer() {
           <button key={id} aria-pressed={group===id} onClick={()=>setGroup(id as Group)}
             style={{"--source-color":value.color} as CSSProperties}><i/>{value.label}</button>)}
       </div>
-      <div className="footer-meta"><span>拖动旋转 · 滚轮缩放</span><a href="/credits">素材与来源</a></div>
+      <div className="footer-meta">
+        <span>拖动旋转 · 滚轮缩放</span>
+        <button onClick={()=>openPanel("membership")}>订阅</button>
+        <button onClick={()=>openPanel("shop")}>周边</button>
+        <a href="/credits">素材与来源</a>
+      </div>
     </footer>
   </main>;
 }
