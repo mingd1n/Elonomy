@@ -211,6 +211,57 @@ function waterSurface(material: THREE.MeshStandardMaterial, seconds: THREE.IUnif
   });
 }
 
+const glossyProducts = new Set([
+  "model_3", "model_y", "cybertruck", "semi", "cybercab", "robovan", "roadster",
+  "supercharger", "starship", "starship_hls", "falcon_9", "falcon_heavy",
+  "starlink", "starlink_mobile", "starmind", "optimus", "powerwall", "megapack",
+  "x_platform", "tesla_ai_chip", "telepathy_n1", "neuralink_r1", "ai5", "fsd_supervised",
+]);
+const roughProducts = new Set(["colossus", "gigafactory", "terafab", "moon", "prufrock", "boring_loop"]);
+
+function productOf(obj: THREE.Object3D): string | undefined {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (typeof cur.userData.product_id === "string") return cur.userData.product_id;
+    cur = cur.parent;
+  }
+  return undefined;
+}
+
+function polishHeroMaterial(material: THREE.MeshStandardMaterial, product: string) {
+  const n = material.name.toLowerCase();
+  // Keep tires, rubber, asphalt, and concrete bases realistically matte.
+  if (/(tire|tyre|rubber|tread|matte|concrete|plinth|gravel|soil|terrain|asphalt|vent|frame|chassis)/.test(n)) {
+    material.envMapIntensity = Math.min(material.envMapIntensity, 0.65);
+    return;
+  }
+  // Glass / windshields: crisp mirror-like reflections
+  if (/(glass|window|windshield|glaz|visor)/.test(n)) {
+    material.roughness = Math.min(material.roughness, 0.08);
+    material.metalness = Math.max(material.metalness, 0.22);
+    material.envMapIntensity = 2.2;
+    return;
+  }
+  // Stainless steel / metallic rockets, Cybertruck, rims, satellite arrays
+  const isMetalHero = product === "cybertruck" || product === "starship" || product === "falcon_9" ||
+    product === "falcon_heavy" || product === "starlink" || product === "starlink_mobile" ||
+    product === "starmind" || /(metal|steel|chrome|alloy|silver|rim|disk|aluminum|solar|panel)/.test(n);
+  if (isMetalHero && material.metalness >= 0.25) {
+    material.roughness = Math.max(0.11, Math.min(material.roughness * 0.68, 0.26));
+    material.metalness = Math.max(material.metalness, 0.72);
+    material.envMapIntensity = 2.0;
+  } else {
+    // Smooth automotive clearcoat / glossy aerospace shell finish (no plastic look)
+    material.roughness = Math.max(0.12, Math.min(material.roughness * 0.65, 0.26));
+    material.metalness = Math.max(material.metalness, 0.16);
+    material.envMapIntensity = 1.65;
+  }
+  if (material instanceof THREE.MeshPhysicalMaterial) {
+    material.clearcoat = Math.max(material.clearcoat, 0.65);
+    material.clearcoatRoughness = Math.min(material.clearcoatRoughness || 0.18, 0.14);
+  }
+}
+
 export function makeLandscape(anisotropy: number) {
   let disposed = false;
   const neutral = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
@@ -250,6 +301,7 @@ export function makeLandscape(anisotropy: number) {
       const processed = new Set<THREE.Material>();
       root.traverse(obj => {
         if (!(obj instanceof THREE.Mesh)) return;
+        const product = productOf(obj);
         for (const material of Array.isArray(obj.material) ? obj.material : [obj.material]) {
           if (!(material instanceof THREE.MeshStandardMaterial) || processed.has(material)) continue;
           processed.add(material);
@@ -262,6 +314,10 @@ export function makeLandscape(anisotropy: number) {
             concreteSurface(material, textures.concreteDetail, false);
           } else if (/^(Terafab pale gray alloy roof|Colossus aged rooftop sheet aluminum|Roof trim)/.test(name)) {
             concreteSurface(material, textures.concreteDetail, true);
+          } else if (product && glossyProducts.has(product)) {
+            polishHeroMaterial(material, product);
+          } else if (product && roughProducts.has(product)) {
+            material.envMapIntensity = Math.min(material.envMapIntensity, 0.72);
           }
         }
       });
@@ -291,10 +347,14 @@ export function outdoorSky(night: boolean, sun: THREE.Vector3) {
       const heading = ((x + .5) / width - .5) * (2 * Math.PI);
       direction.set(Math.cos(angle) * Math.cos(heading), elevation, Math.cos(angle) * Math.sin(heading));
       color.copy(horizon).lerp(elevation > 0 ? zenith : ground, 1 - Math.exp(-4 * Math.abs(elevation)));
-      const glare = Math.exp((direction.dot(sun) - 1) * 34) * (night ? .05 : .29);
-      color.r += sunColor.r * glare;
-      color.g += sunColor.g * glare;
-      color.b += sunColor.b * glare;
+      // Studio/outdoor HDR reflection bands so cars, stainless rockets, and satellites catch crisp specular highlights.
+      const horizonBand = Math.exp(-Math.pow((elevation - 0.14) * 9.5, 2)) * (night ? 0.14 : 0.42);
+      const studioKey = Math.exp(-Math.pow((elevation - 0.58) * 4.5, 2)) * (night ? 0.08 : 0.34);
+      const glare = Math.exp((direction.dot(sun) - 1) * 42) * (night ? .18 : 1.85);
+      const sunCore = Math.exp((direction.dot(sun) - 1) * 260) * (night ? .35 : 3.4);
+      color.r += sunColor.r * (glare + sunCore) + horizonBand + studioKey * 0.96;
+      color.g += sunColor.g * (glare + sunCore) + horizonBand + studioKey * 0.99;
+      color.b += sunColor.b * (glare + sunCore) + horizonBand + studioKey * 1.05;
       const i = (y * width + x) * 4;
       values[i] = THREE.DataUtils.toHalfFloat(color.r);
       values[i + 1] = THREE.DataUtils.toHalfFloat(color.g);

@@ -2,6 +2,13 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-11-30 · 启用全产品半透明科幻标签、放大 Megapack 长方体并增强金属光泽
+
+- **全产品半透明科幻 HUD 标签**：在 `web/app/world-map.tsx` 中取消总览仅显示 11 个标签的限制，为场景内全部 31 个已建模产品各生成唯一 1 个标签；在 `web/app/globals.css` 中将 `.marker` 升级为半透明毛玻璃（`backdrop-filter: blur(10px)`）、发光状态点与细描边的科幻 HUD 风格，兼容昼夜双主题。
+- **Megapack 放大重做**：通过 `tools/upgrade_megapack.py` 将 `Elonomy-Orbit.blend` 中原先密密麻麻的小柜阵列替换为 **2×6 共 12 台放大版白色长方体 Megapack 电池柜**（含混凝土底座、白色倒角箱体、顶部深灰散热格栅舱与侧门分缝），总览下电池长方体轮廓清晰可辨，重导并压缩 `web/public/scene/campus.glb`（20 MB）。
+- **分级真实质感（去塑料感）**：在 `web/app/landscape.ts` 中升级 `outdoorSky` 为带太阳高光核与天际反光带的 HDR 环境贴图，并对汽车、超充桩、星舰/火箭、卫星、Megapack 等英雄展品分级调校低粗糙度清漆与真实金属反射（保持轮胎/橡胶哑光）；同时让工厂（Colossus/Gigafactory/Terafab）、月球、盾构机（Prufrock）与地下隧道（Boring Loop）保持粗糙写实的工业/自然质感。
+- **验证**：`npm run typecheck` 通过；在 `http://127.0.0.1:5173/` 强刷验收 31 个半透明科幻标签、2×6 Megapack 长方体造型、车队/星舰/卫星光泽反光、Megapack 侧栏弹出及昼夜切换，零网络/控制台错误。
+
 ## 2026-11-30 · 优化旋转流畅度并强化 X 平台立体徽章辨识度
 
 - **X 平台徽章升级**：通过 `tools/upgrade_x_logo.py` 在 `Elonomy-Orbit.blend` 的 `X_Platform` 节点下新增深黑曜石高光圆盘底板（`X_Badge_Backplate`）与金属银外圈（`X_Badge_Bezel`），将 `X` 笔画前移并升级为高对比纯白微自发光材质，底部文字改为深炭黑，解决浅白背景下的隐身问题，重导并压缩 `web/public/scene/campus.glb`。

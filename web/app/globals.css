@@ -53,12 +53,28 @@ kbd{font-family:inherit;font-size:11px;padding:2px 4px;border:1px solid var(--li
 .map-poster[data-theme="night"]{background-image:url("/scene/night.jpg")}
 .map-markers{z-index:2;pointer-events:none}
 .marker{
-  position:absolute;top:0;left:0;white-space:nowrap;pointer-events:auto;display:flex;align-items:center;gap:6px;
-  border:1px solid var(--line);padding:5px 9px;border-radius:6px;box-shadow:0 2px 6px #192b2b33;
-  font-size:12px;font-weight:700;background:var(--surface);color:var(--ink);will-change:transform
+  position:absolute;top:0;left:0;white-space:nowrap;pointer-events:auto;display:flex;align-items:center;gap:5px;
+  border:1px solid rgba(255,255,255,.68);padding:3px 7px;border-radius:5px;
+  box-shadow:0 2px 10px rgba(15,32,42,.12),inset 0 1px 0 rgba(255,255,255,.55);
+  font-size:11px;font-weight:650;letter-spacing:.02em;
+  background:rgba(250,253,255,.56);color:#14262e;
+  backdrop-filter:blur(10px) saturate(1.45);-webkit-backdrop-filter:blur(10px) saturate(1.45);
+  will-change:transform;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease
 }
-.marker span,.filters i,.panel-kicker i,.directory-item i{width:7px;height:7px;border-radius:50%;flex:none;background:var(--marker,var(--source-color,var(--accent)))}
-.marker:hover,.marker.is-picked{background:var(--pill);border-color:var(--accent)}
+[data-theme="night"] .marker{
+  background:rgba(12,24,36,.52);color:#e6f4ff;border-color:rgba(120,210,255,.32);
+  box-shadow:0 2px 12px rgba(0,8,20,.45),inset 0 1px 0 rgba(160,225,255,.18)
+}
+.marker span,.filters i,.panel-kicker i,.directory-item i{width:6px;height:6px;border-radius:50%;flex:none;background:var(--marker,var(--source-color,var(--accent)))}
+.marker span{box-shadow:0 0 6px var(--marker,var(--accent))}
+.marker:hover,.marker.is-picked{
+  z-index:5;background:rgba(255,255,255,.88);border-color:var(--marker,var(--accent));
+  box-shadow:0 0 0 1px var(--marker,var(--accent)),0 4px 14px rgba(18,52,64,.22)
+}
+[data-theme="night"] .marker:hover,[data-theme="night"] .marker.is-picked{
+  background:rgba(18,38,54,.86);border-color:var(--accent);
+  box-shadow:0 0 12px rgba(120,220,255,.35)
+}
 .map-tooltip{
   position:absolute;display:grid;gap:4px;max-width:245px;padding:7px 10px;background:#19342c;color:#f0fbf5;
   font-size:13px;font-weight:700;box-shadow:var(--shadow);border-radius:6px

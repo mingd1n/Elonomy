@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { byId, catalogProductId, featured, groups, starbaseSites, type Group } from "../lib/catalog";
+import { byId, catalog, catalogProductId, groups, starbaseSites, type Group } from "../lib/catalog";
 import { Box, LoaderCircle } from "lucide-react";
 import { makeLandscape, outdoorSky } from "./landscape";
 
@@ -32,10 +32,9 @@ const anchorPriority: Record<string, string> = {
 };
 const titles: Record<string,string> = {
   telepathy_n1: "Neuralink", tesla_ai_chip: "Tesla AI 芯片", supercharger: "超级充电站",
-  boring_loop: "Boring Loop", moon: "月球",
+  boring_loop: "Boring Loop", moon: "月球", fsd_supervised: "FSD", neuralink_r1: "R1 手术机器人",
+  starship_hls: "HLS 着陆器", starlink_mobile: "Starlink 直连",
 };
-// Keep just the useful labels when the camera is in the overview.
-const overviewTags = new Set(["terafab", "colossus", "gigafactory", "megapack", "boring_loop", "cybercab", "starbase", "moon", "x_platform", "telepathy_n1", "tesla_ai_chip"]);
 
 export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, ref) {
   const mount = useRef<HTMLDivElement>(null);
@@ -320,7 +319,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
           }
         }
         sun.shadow.needsUpdate = true;
-        setLabels(featured.filter(id=>roots.has(id)));
+        setLabels(catalog.map(item => item.id).filter(id => roots.has(id)));
         setPhase("ready");
         current.current.onStatus("ready",[...roots.keys()]);
       } catch (error) {
@@ -405,9 +404,8 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         projected.copy(root.localToWorld(anchor)).project(camera);
         const x=(projected.x/2+.5)*width+(id==="moon" ? 36 : 0);
         const y=(-projected.y/2+.5)*height+(id==="moon" ? 22 : 0);
-        const show=projected.z<1 && projected.z>-1 && x>35 && x<width-35 && y>16 && y<height-25 &&
-          (current.current.selected===id || ((current.current.group==="all" || current.current.group===byId[id]?.group) &&
-            (overviewTags.has(id) || current.current.group!=="all")));
+        const show=projected.z<1 && projected.z>-1 && x>24 && x<width-24 && y>14 && y<height-18 &&
+          (current.current.selected===id || current.current.group==="all" || current.current.group===byId[id]?.group);
         const prev = tagCache.get(id);
         if (!prev || prev.show !== show) {
           button.hidden = !show;
