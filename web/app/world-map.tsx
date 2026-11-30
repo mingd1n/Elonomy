@@ -42,6 +42,7 @@ const tagOrder = [...new Set(["starbase", "megapack", "moon", "cybercab", "borin
 
 export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, ref) {
   const mount = useRef<HTMLDivElement>(null);
+  const markerLayer = useRef<HTMLDivElement>(null);
   const tagRefs = useRef(new Map<string, HTMLButtonElement>());
   const current = useRef(props);
   current.current = props;
@@ -60,7 +61,8 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
 
   useEffect(() => {
     const region = mount.current;
-    if (!region) return;
+    const labelArea = markerLayer.current;
+    if (!region || !labelArea) return;
     let wrapper: THREE.WebGLRenderer;
     try {
       wrapper = new THREE.WebGLRenderer({
@@ -148,6 +150,8 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     let frame = 0;
     let width = 0;
     let height = 0;
+    let labelTop = 0;
+    let labelHeight = 0;
     let seconds = 0;
     let previous = performance.now();
     let loaded: THREE.Group | undefined;
@@ -188,21 +192,23 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     controls.addEventListener("start", onControlsStart);
     controls.addEventListener("end", onControlsEnd);
 
-    function updateSize(reset = false) {
-      const element = region!;
-      const w = Math.max(element.clientWidth, 1), h = Math.max(element.clientHeight, 1);
+    const updateSize = (reset = false) => {
+      const w = Math.max(region.clientWidth, 1), h = Math.max(region.clientHeight, 1);
       width = w;
       height = h;
+      labelTop = labelArea.offsetTop;
+      labelHeight = Math.max(labelArea.clientHeight, 1);
       tagSizes.clear();
-      camera.aspect = w / h;
+      const aspect = w / labelHeight;
       const vfov = home?.verticalFov ?? 27;
       const minimum = home?.cameraAspect ?? 16/9;
       // Preserve the mobile framing and use more of the wider desktop viewport.
-      const framing = THREE.MathUtils.lerp(1, .875, THREE.MathUtils.smoothstep(camera.aspect, 1.35, minimum));
+      const framing = THREE.MathUtils.lerp(1, .875, THREE.MathUtils.smoothstep(aspect, 1.35, minimum));
       camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(vfov/2)) *
-        Math.max(1, minimum/camera.aspect) * framing)) * (camera.aspect < 1 ? 1.035 : 1);
+        Math.max(1, minimum/aspect) * framing)) * (aspect < 1 ? 1.035 : 1);
       camera.fov = Math.min(camera.fov, 76);
-      camera.updateProjectionMatrix();
+      // Extend the visible scene behind the bars while preserving the central framing.
+      camera.setViewOffset(w, labelHeight, 0, -labelTop, w, h);
       renderer.setSize(w,h,false);
       invalidate();
       if (reset && home) {
@@ -210,7 +216,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         controls.target.fromArray(home.target);
         controls.update();
       }
-    }
+    };
     const resize = new ResizeObserver(() => updateSize());
     resize.observe(region);
     updateSize();
@@ -433,11 +439,11 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         anchor.copy(root.userData.marker);
         projected.copy(root.localToWorld(anchor)).project(camera);
         const x = (projected.x / 2 + .5) * width + (id === "moon" ? 36 : 0);
-        const y = (-projected.y / 2 + .5) * height + (id === "moon" ? 22 : 0);
+        const y = (-projected.y / 2 + .5) * height - labelTop + (id === "moon" ? 22 : 0);
         const bounds = { left: x - size.width / 2 - gap, right: x + size.width / 2 + gap,
           top: y - 1.1 * size.height - gap, bottom: y - .1 * size.height + gap };
         const show = projected.z < 1 && projected.z > -1 && bounds.left >= 0 && bounds.right <= width &&
-          bounds.top >= 0 && bounds.bottom <= height &&
+          bounds.top >= 0 && bounds.bottom <= labelHeight &&
           (selected === id || current.current.group === "all" || current.current.group === byId[id]?.group) &&
           !occupied.some(box => bounds.left < box.right && bounds.right > box.left && bounds.top < box.bottom && bounds.bottom > box.top);
         if (show) occupied.push(bounds);
@@ -565,7 +571,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     <div ref={mount} className="canvas-mount" />
     {phase==="loading" && <span className="map-status" role="status"><LoaderCircle className="loading" size={16}/> 正在加载 3D 地图{percent>0 ? ` · ${percent}%` : ""}</span>}
     {phase==="fallback" && <span className="map-status" role="status"><Box size={16}/> 3D 暂不可用，可从展品目录查看动态</span>}
-    <div className="map-markers" aria-label="地图上的展品">
+    <div ref={markerLayer} className="map-markers" aria-label="地图上的展品">
       {labels.map(id => <button key={id} ref={button=>{
         if (button) tagRefs.current.set(id,button);
         else tagRefs.current.delete(id);
@@ -574,7 +580,8 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         <span/>{titles[id]??byId[id]!.name}
       </button>)}
       {hover && hoverProduct && props.selected!==hoverProduct.id && <div className="map-tooltip" style={{
-        left:`clamp(20px, ${hover.x}px, calc(100% - 260px))`,top:Math.max(8,hover.y-(props.previews[hover.id]?61:37))}}>
+        left:`clamp(20px, ${hover.x}px, calc(100% - 260px))`,
+        top:`clamp(8px, calc(${hover.y-(props.previews[hover.id]?61:37)}px - var(--bar-top)), calc(100% - 54px))`}}>
         {hoverProduct.name}<span>{props.previews[hover.id] ?? "点击查看"}</span>
       </div>}
     </div>
