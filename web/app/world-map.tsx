@@ -72,7 +72,10 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       return;
     }
     const renderer = wrapper;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    const baseDpr = Math.min(window.devicePixelRatio || 1, 1.35);
+    const interactDpr = Math.min(window.devicePixelRatio || 1, 1.0);
+    let currentDpr = baseDpr;
+    renderer.setPixelRatio(currentDpr);
     renderer.setClearColor(0, 0);
     renderer.toneMapping = THREE.AgXToneMapping;
     renderer.toneMappingExposure = 1.17;
@@ -127,8 +130,11 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     const landscape = makeLandscape(renderer.capabilities.getMaxAnisotropy());
 
     const roots = new Map<string, THREE.Object3D>();
-    const objects: THREE.Mesh[] = [];
+    const pickGroups: { id: string; group: Group; box: THREE.Box3; meshes: THREE.Mesh[] }[] = [];
     const orbits: Orbit[] = [];
+    const orbitOffset = new THREE.Vector3();
+    const tagCache = new Map<string, { x: number; y: number; show: boolean }>();
+    let restoreDprTimer: ReturnType<typeof setTimeout> | undefined;
     let alive = true;
     let frame = 0;
     let width = 0;
@@ -148,6 +154,26 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     const projected = new THREE.Vector3();
     const uv = new THREE.Vector2();
     const canvas = renderer.domElement;
+
+    function setInteractiveResolution(active: boolean) {
+      if (restoreDprTimer) {
+        clearTimeout(restoreDprTimer);
+        restoreDprTimer = undefined;
+      }
+      const next = active ? interactDpr : baseDpr;
+      if (next !== currentDpr) {
+        currentDpr = next;
+        renderer.setPixelRatio(currentDpr);
+        if (width > 0 && height > 0) renderer.setSize(width, height, false);
+      }
+    }
+    const onControlsStart = () => setInteractiveResolution(true);
+    const onControlsEnd = () => {
+      if (restoreDprTimer) clearTimeout(restoreDprTimer);
+      restoreDprTimer = setTimeout(() => setInteractiveResolution(false), 160);
+    };
+    controls.addEventListener("start", onControlsStart);
+    controls.addEventListener("end", onControlsEnd);
 
     function updateSize(reset = false) {
       const element = region!;
@@ -241,7 +267,19 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         for (const decoration of roots.get("starbase_louisiana")?.children ?? []) {
           if (decoration.name.startsWith("STARBASE_LOUISIANA_")) decoration.visible = false;
         }
+        const orbitSet = new Set<THREE.Object3D>(orbits.map(o => o.object));
+        const groupedMeshes = new Map<string, THREE.Mesh[]>();
         loaded.traverse(obj => {
+          let isOrbitChild = false;
+          let p: THREE.Object3D | null = obj;
+          while (p) {
+            if (orbitSet.has(p)) { isOrbitChild = true; break; }
+            p = p.parent;
+          }
+          if (!isOrbitChild) {
+            obj.updateMatrix();
+            obj.matrixAutoUpdate = false;
+          }
           if (!(obj instanceof THREE.Mesh)) return;
           let parent: THREE.Object3D | null = obj;
           let product: string | undefined;
@@ -256,11 +294,20 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
           }
           if (product && byId[catalogProductId(product)]) {
             obj.userData.pickId = product;
-            objects.push(obj);
+            const list = groupedMeshes.get(product) ?? [];
+            list.push(obj);
+            groupedMeshes.set(product, list);
           }
           obj.castShadow = !floating && obj.name !== "Gravel_terrain";
           obj.receiveShadow = !floating;
         });
+        for (const [id, meshes] of groupedMeshes) {
+          const box = new THREE.Box3();
+          for (const m of meshes) box.expandByObject(m);
+          pickGroups.push({ id, group: byId[catalogProductId(id)]!.group, box, meshes });
+        }
+        landscape.terrain.updateMatrix();
+        landscape.terrain.matrixAutoUpdate = false;
         scene.add(landscape.terrain, loaded);
         scene.fog = haze;
         mode = undefined;
@@ -339,9 +386,10 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       landscape.seconds.value = seconds;
       for (const orbit of orbits) {
         const angle=-Math.PI*2*seconds/orbit.seconds;
-        orbit.object.position.copy(orbit.origin).add(new THREE.Vector3(
+        orbitOffset.set(
           orbit.x*(Math.cos(angle)-1), orbit.bob*Math.sin(angle), -orbit.y*Math.sin(angle)
-        ));
+        );
+        orbit.object.position.copy(orbit.origin).add(orbitOffset);
       }
       if (focus) {
         camera.position.lerp(focus.position,.11);
@@ -360,8 +408,16 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
         const show=projected.z<1 && projected.z>-1 && x>35 && x<width-35 && y>16 && y<height-25 &&
           (current.current.selected===id || ((current.current.group==="all" || current.current.group===byId[id]?.group) &&
             (overviewTags.has(id) || current.current.group!=="all")));
-        button.hidden=!show;
-        if (show) button.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%, -110%)`;
+        const prev = tagCache.get(id);
+        if (!prev || prev.show !== show) {
+          button.hidden = !show;
+        }
+        if (show && (!prev || !prev.show || Math.abs(prev.x - x) > 0.35 || Math.abs(prev.y - y) > 0.35)) {
+          button.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%, -110%)`;
+          tagCache.set(id, { x, y, show });
+        } else if (!prev || prev.show !== show) {
+          tagCache.set(id, { x, y, show });
+        }
       }
     }
     frame=requestAnimationFrame(draw);
@@ -370,10 +426,18 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       const rect=canvas.getBoundingClientRect();
       uv.set(((event.clientX-rect.left)/rect.width)*2-1, -((event.clientY-rect.top)/rect.height)*2+1);
       clickRay.setFromCamera(uv,camera);
-      const hit=clickRay.intersectObjects(objects,false).find(entry=> {
-        const id=entry.object.userData.pickId;
-        return current.current.group==="all" || current.current.group===byId[catalogProductId(id)]?.group;
-      });
+      const candidates: THREE.Mesh[] = [];
+      for (const entry of pickGroups) {
+        if (current.current.group !== "all" && current.current.group !== entry.group) continue;
+        // Orbiting exhibits move slightly; skip AABB cull for them or expand check.
+        const isOrbit = entry.id === "starship" || entry.id === "starship_hls" || entry.id === "starlink" ||
+          entry.id === "starlink_mobile" || entry.id === "starmind" || entry.id === "moon";
+        if (isOrbit || clickRay.ray.intersectsBox(entry.box)) {
+          for (const m of entry.meshes) candidates.push(m);
+        }
+      }
+      if (!candidates.length) return undefined;
+      const hit=clickRay.intersectObjects(candidates,false)[0];
       return hit?.object.userData.pickId as string|undefined;
     }
     const pointerDown = (event: PointerEvent) => {
@@ -407,6 +471,9 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
 
     return () => {
       alive=false;
+      if (restoreDprTimer) clearTimeout(restoreDprTimer);
+      controls.removeEventListener("start", onControlsStart);
+      controls.removeEventListener("end", onControlsEnd);
       controller.abort();
       cancelAnimationFrame(frame);
       resize.disconnect();

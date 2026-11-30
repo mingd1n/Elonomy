@@ -2,6 +2,12 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-11-30 · 优化旋转流畅度并强化 X 平台立体徽章辨识度
+
+- **X 平台徽章升级**：通过 `tools/upgrade_x_logo.py` 在 `Elonomy-Orbit.blend` 的 `X_Platform` 节点下新增深黑曜石高光圆盘底板（`X_Badge_Backplate`）与金属银外圈（`X_Badge_Bezel`），将 `X` 笔画前移并升级为高对比纯白微自发光材质，底部文字改为深炭黑，解决浅白背景下的隐身问题，重导并压缩 `web/public/scene/campus.glb`。
+- **旋转流畅度优化**：在 `web/app/world-map.tsx` 中冻结全部静态展品与地形节点的 `matrixAutoUpdate`（减少每帧 800+ 节点矩阵遍历）；为 Raycast 增加展品级 `Box3` 包围盒两阶段粗筛；在 OrbitControls 拖动/缩放期间动态将渲染像素比由 `1.35` 降至 `1.0`、停止交互 160ms 后自动恢复高清；渲染循环消除每帧 `Vector3` 分配并加入 3D 标签 DOM 写入去重缓存。
+- **验证**：`npm run typecheck` 通过；在 `http://127.0.0.1:5173/` 强刷验收，零网络/控制台错误，新版 `X 平台` 黑曜石立体徽章清晰醒目，拖拽旋转响应顺畅。
+
 ## 2026-11-30 · 恢复产品写实 3D 质感并根治车队 Z-fighting 闪烁
 
 - **根治车队闪烁**：定位到上一版车体薄壳闪烁源于导出时 Draco 位置量化降至 12-bit 且对车体子网格过度减面导致外壳/玻璃/内衬重合。在 `tools/prepare_web_scene.py` 中恢复 `export_draco_position_quantization=15`、`normal=10`、`texcoord=12`，并对 8 个车队对象启用薄壳保护（跳过 22,000 面以下子网格，仅温和压缩超高面数单体），同时保留 `Megapack` 240 柜体合并与 768px WebP 贴图压缩。重导并压缩后 `web/public/scene/campus.glb` 为 20 MB。
