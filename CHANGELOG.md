@@ -2,6 +2,12 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-12-01 · 清理本机路径并推送至 GitHub 公开仓库
+
+- 推送前完成隐私与体积扫描：确认无密钥/Token/凭据泄露，最大跟踪文件为 `web/public/scene/campus.glb`（19.82 MB）。
+- 将 `tools/upgrade_semi.py`、`tools/upgrade_x_logo.py`、`tools/upgrade_megapack.py` 中硬编码的本机路径替换为 `bpy.data.filepath`。
+- 创建公开 GitHub 仓库 `https://github.com/mingd1n/Elonomy`，绑定 `origin` 远程并推送 `main` 分支完整历史。
+
 ## 2026-12-01 · 发布更通透的上下栏
 
 - 原私有站发布成功，对应 Sites 源码 `e1af5cf` 和本地 `main` 的 `b779b8f`。生产构建通过，项目摘要已同步到 Obsidian。[私有预览](https://elonomy-explorer.aglowshark1024.chatgpt.site)

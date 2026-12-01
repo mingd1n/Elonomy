@@ -96,7 +96,7 @@ def main():
     arr.matrix_parent_inverse = mp_root.matrix_world.inverted()
     bpy.context.view_layer.update()
 
-    assert bpy.ops.wm.save_as_mainfile(filepath="/Users/mingd1n/Elonomy/Elonomy-Orbit.blend", compress=True) == {"FINISHED"}
+    assert bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath, compress=True) == {"FINISHED"}
     print(f"UPDATED Megapack to {rows}x{cols} large rectangular battery cabinets ({len(mesh.polygons)} polys) and saved Elonomy-Orbit.blend")
 
 

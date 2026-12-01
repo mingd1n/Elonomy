@@ -95,7 +95,7 @@ def main():
             child.location.z = 0.0
 
     bpy.context.view_layer.update()
-    assert bpy.ops.wm.save_as_mainfile(filepath="/Users/mingd1n/Elonomy/Elonomy-Orbit.blend", compress=True) == {"FINISHED"}
+    assert bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath, compress=True) == {"FINISHED"}
     print("UPDATED X_Platform badge and saved Elonomy-Orbit.blend")
 
 

@@ -264,7 +264,7 @@ def main():
     fmn, fmx = world_bounds(semi)
     print(f"Final Semi+Trailer bounds: x=[{fmn.x:.1f},{fmx.x:.1f}] y=[{fmn.y:.1f},{fmx.y:.1f}] z=[{fmn.z:.2f},{fmx.z:.2f}]")
 
-    assert bpy.ops.wm.save_as_mainfile(filepath="/Users/mingd1n/Elonomy/Elonomy-Orbit.blend", compress=True) == {"FINISHED"}
+    assert bpy.ops.wm.save_as_mainfile(filepath=bpy.data.filepath, compress=True) == {"FINISHED"}
     print("SAVED Elonomy-Orbit.blend successfully")
 
 
