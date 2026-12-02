@@ -2,6 +2,13 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-12-02 · 提升车队星舰精细度与清澈日光，重构全生态 9 路新闻抓取
+
+- **英雄模型零减面与法线精度升级**：更新 `tools/prepare_web_scene.py`，对全部 8 辆前景车队、星舰/猎鹰火箭与三类卫星取消 Decimate 减面，保留 Blender 原生高精度平滑曲面，并将 Draco 法线量化由 10-bit 提升至 12-bit（位置保持 15-bit）；重导压缩后 `web/public/scene/campus.glb` 为 25 MB。
+- **清澈日光、远方太阳、平滑草坪与真实反光**：在 `web/app/landscape.ts` 与 `web/app/world-map.tsx` 中将 `outdoorSky` 升级为 512×256 晴空 HDR（含太阳光盘核、内日晕与大气散射），新增远方柔和太阳光晕 `makeSunBeacon` 与暖白轮廓补光，大幅推远雾气起点（5600–16500）去除灰闷感；彻底去除草坪颗粒噪点改用平滑渐变绿地；提升汽车车漆清漆、Cybertruck/星舰不锈钢与星链/Starmind 光伏板的真实金属镜面反射。
+- **全生态新闻抓取重构**：重写 `web/lib/collector.ts`，补全 7 大公司 42 项展品正则归类词表（补齐 Starmind/Vera Rubin/Kyber Galaxy、Starlink/Direct-to-Cell、Starship/Starbase/Falcon、Grok/Colossus、Neuralink、Boring、X），并接入 NVIDIA Newsroom、NASASpaceflight、SpaceNews、Google News 主题 RSS 等共 9 路免费权威信源，同时支持标题+摘要匹配与发布源去重；在 `web/lib/updates.ts` 补录 2026-12-01 NVIDIA×SpaceX Vera Rubin NVL72 太空算力平台、FCC 100 万颗 Starmind 批复与 Starship V3 进展一手基线，并同步更新 `web/app/credits/page.tsx`。
+- **验证**：`npm run typecheck` 与 `npm run build` 均通过；浏览器实测 `http://127.0.0.1:5173/` 确认新光影与平滑草坪生效，点开 `Starmind` 与 `Starlink` 实时展示 6 条含 NVIDIA Newsroom / Space.com / Reuters / Drive Tesla / Teslarati 的最新动态，`最新动态` 聚合 17 家权威来源，零报错。随后推送最新 `main` 至 `origin/main`。
+
 ## 2026-12-02 · 接入科幻引力核心加载页与官方开源可变字体
 
 - **科幻引力核心加载页**：新增 `web/app/loading-screen.tsx` 并接入 `web/app/world-map.tsx`，替换原有文字加载条。中央为 3D 经纬线自转能量球体、24 条中心放射光线与双层反向引力环；随 `campus.glb` 真实下载与解析进度，Tesla、SpaceX、xAI、Neuralink、Boring、X 六大公司矢量徽标沿螺旋轨迹依次旋入球心并触发品牌色脉冲波，100% 就绪后柔焦放大平滑退场并卸载 DOM，支持白天/夜间双主题与 `prefers-reduced-motion`。

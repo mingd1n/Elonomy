@@ -7,7 +7,7 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { byId, catalog, catalogProductId, groups, starbaseSites, type Group } from "../lib/catalog";
 import { Box } from "lucide-react";
-import { makeLandscape, outdoorSky } from "./landscape";
+import { makeLandscape, makeSunBeacon, outdoorSky } from "./landscape";
 import { makeFlightDemo } from "./flight-demo";
 import { LoadingScreen } from "./loading-screen";
 
@@ -107,8 +107,8 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     controls.maxPolarAngle = Math.PI*.49;
     controls.update();
 
-    const sun = new THREE.DirectionalLight("#fff0d5", 3);
-    sun.position.set(-660, 640, 570);
+    const sun = new THREE.DirectionalLight("#fff8eb", 3.15);
+    sun.position.set(-540, 740, 620);
     sun.target.position.set(200, 0, 15);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -117,13 +117,13 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
     sun.shadow.camera.top = 1000;
     sun.shadow.camera.bottom = -1000;
     sun.shadow.camera.near = 5;
-    sun.shadow.camera.far = 2300;
+    sun.shadow.camera.far = 2400;
     sun.shadow.bias = -.00017;
     sun.shadow.normalBias = .46;
     sun.shadow.autoUpdate = false;
-    const sky = new THREE.HemisphereLight("#e5efff", "#666752", 1.42);
-    const fill = new THREE.DirectionalLight("#bfd5ff", .64);
-    fill.position.set(190, 430, -730);
+    const sky = new THREE.HemisphereLight("#eef6ff", "#c4ceda", 1.05);
+    const fill = new THREE.DirectionalLight("#fff3dc", .88);
+    fill.position.set(1450, 760, -1650);
     scene.add(sun, sun.target, sky, fill);
     const washes = [[-135,78,420],[213,85,430],[438,65,509],[30,105,118],[243,130,-204],[511,75,295],[82,109,-575]].map(([x,y,z]) => {
       const light = new THREE.PointLight("#ffba61", 0, 220, 2);
@@ -131,9 +131,12 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       scene.add(light);
       return light;
     });
-    const sunlightDirection = sun.position.clone().sub(sun.target.position).normalize();
-    const skies = { day: outdoorSky(false, sunlightDirection), night: outdoorSky(true, sunlightDirection) };
-    const haze = new THREE.Fog(skies.day.horizon, 3400, 11200);
+    const distantSunPos = new THREE.Vector3(2450, 1380, -3900);
+    const distantSunDir = distantSunPos.clone().sub(sun.target.position).normalize();
+    const sunBeacon = makeSunBeacon(distantSunPos);
+    scene.add(sunBeacon.sprite);
+    const skies = { day: outdoorSky(false, distantSunDir), night: outdoorSky(true, distantSunDir) };
+    const haze = new THREE.Fog(skies.day.horizon, 5600, 16500);
     const landscape = makeLandscape(renderer.capabilities.getMaxAnisotropy());
 
     const roots = new Map<string, THREE.Object3D>();
@@ -392,15 +395,16 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       if (theme===mode) return;
       mode=theme;
       const night=theme==="night";
-      sun.color.set(night ? "#91afff" : "#fff2dc");
-      sun.intensity = night ? .84 : 2.85;
-      sky.color.set(night ? "#8799ca" : "#dce9fb");
-      sky.groundColor.set(night ? "#233354" : "#adb5bf");
-      sky.intensity = night ? .51 : .88;
-      fill.color.set(night ? "#527bbc" : "#c6daf2");
-      fill.intensity=night ? .36 : .24;
-      scene.environmentIntensity=night ? .61 : .78;
-      renderer.toneMappingExposure=night ? 1.06 : 1.02;
+      sun.color.set(night ? "#91afff" : "#fff8eb");
+      sun.intensity = night ? .84 : 3.15;
+      sky.color.set(night ? "#8799ca" : "#eef6ff");
+      sky.groundColor.set(night ? "#233354" : "#c4ceda");
+      sky.intensity = night ? .51 : 1.02;
+      fill.color.set(night ? "#527bbc" : "#fff2da");
+      fill.intensity=night ? .36 : .86;
+      sunBeacon.sprite.visible = !night;
+      scene.environmentIntensity=night ? .61 : .98;
+      renderer.toneMappingExposure=night ? 1.06 : 1.08;
       if (loaded) {
         scene.background = scene.environment = skies[theme].texture;
         haze.color.copy(skies[theme].horizon);
@@ -551,6 +555,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
       draco.dispose();
       skies.day.texture.dispose();
       skies.night.texture.dispose();
+      sunBeacon.dispose();
       landscape.dispose();
       sun.shadow.dispose();
       if (loaded) disposeModel(loaded);

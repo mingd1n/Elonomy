@@ -18,7 +18,7 @@ export type SourceResult = { name: string; state: "ok" | "unavailable"; count: n
 export type UpdateList = { items: Update[]; checkedAt: string | null; sources: SourceResult[] };
 export const rollOut = "https://x.com/Tesla/status/2124222447855743019";
 const quarter = "https://assets-ir.tesla.com/tesla-contents/IR/TSLA-Q3-2026-Update.pdf";
-const checked = "2026-11-24";
+const checked = "2026-12-02";
 
 function item(
   id: string, product_ids: string[], title: string, summary: string, published: string | null,
@@ -29,6 +29,24 @@ function item(
 }
 
 export const baseline: Update[] = [
+  item("nvidia-spacex-vera-rubin-space", ["starmind", "starlink", "starship", "colossus"],
+    "NVIDIA 与 SpaceX 联合发布 Vera Rubin NVL72 太空算力平台（Kyber Galaxy）",
+    "NVIDIA 正式发布与 SpaceX 联合设计的太空级 AI 算力平台 Kyber Galaxy，将 Vera Rubin NVL72（72 颗 Rubin GPU + 36 颗 Vera CPU）压缩至地面机柜三分之一尺寸与约 500 kg 重量，面向 Starmind 轨道数据中心卫星部署，计划 2027 年首发入轨。",
+    "2026-12-01", "NVIDIA Newsroom",
+    "https://nvidianews.nvidia.com/news/nvidia-launches-vera-rubin-nvl72-space-computing-platform-in-partnership-with-spacex",
+    "官方合作", { event_date: "2026-12-01" }),
+  item("fcc-starmind-1m-satellites", ["starmind", "starlink"],
+    "美国 FCC 有条件批准 SpaceX 部署至多 100 万颗 Starmind 轨道算力卫星",
+    "FCC 批准 SpaceX 建设低轨太空数据中心星座 Starmind（首批 AI1 卫星配 75 米翼展、210 kW 太阳翼，结合 Starlink 激光链路互联），监管里程碑覆盖 2033 至 2040 年。",
+    "2026-11-26", "NASASpaceflight",
+    "https://www.nasaspaceflight.com/2026/11/fcc-authorizes-spacex-1-million-starmind-2040/",
+    "监管批复", { event_date: "2026-11-25", source_type: "媒体" }),
+  item("starship-v3-timelines", ["starship", "starbase_texas"],
+    "Starship V3 建造与测试计划推进高频率发射节奏",
+    "NASASpaceflight 跟踪 Starbase 星舰 V3 箭体制造与地面测试节点，指向更高频次的轨道发射与重复使用准备。",
+    "2026-12-01", "NASASpaceflight",
+    "https://www.nasaspaceflight.com/2026/12/starship-v3-build-timelines/",
+    "媒体报道", { source_type: "媒体" }),
   item("tesla-fsd-v15", ["fsd_supervised"], "FSD v15 开始分批推送",
     "特斯拉宣布开始推送 FSD（受监督）v15。官方帖没有列出适用车型、硬件或市场，实际版本以车辆里的软件更新为准。",
     "2026-11-21", "Tesla 官方 X", rollOut, "开始推送",

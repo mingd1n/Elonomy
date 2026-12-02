@@ -30,6 +30,6 @@ export default function Credits() {
       <li><a href="https://monaspace.githubnext.com/" rel="noreferrer" target="_blank">Monaspace Krypton</a> · GitHub Next · SIL OFL 1.1</li>
     </ul>
     <h2>动态来源</h2>
-    <p>动态卡片标明发布方、公开链接和可用日期。网站定期读取 Teslarati、Drive Tesla 和 Neuralink 的公开页面，并通过 X 的公开嵌入接口核对已登记的 Tesla 官方帖。数字展品的进展以卡片来源为准。</p>
+    <p>动态卡片标明发布方、公开链接和可用日期。网站定期聚合 NVIDIA Newsroom、NASASpaceflight、SpaceNews、Teslarati、Drive Tesla、Neuralink 官方更新页、Google News 主题 RSS，并通过 X 的公开嵌入接口核对已登记的 Tesla 官方帖。数字展品的进展以卡片来源为准。</p>
   </main>;
 }

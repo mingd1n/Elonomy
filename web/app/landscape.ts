@@ -122,12 +122,10 @@ function campusSurface(material: THREE.MeshStandardMaterial, textures: SurfaceTe
       float grass = smoothstep(.014, .042, original.g - original.r) * smoothstep(.02, .05, original.g - original.b);
       float paved = smoothstep(.033, .11, original.g) * (1.0 - smoothstep(.36, .63, original.g));
       float asphalt = 1.0 - smoothstep(.034, .079, max(max(original.r, original.g), original.b));
-      float blades = texture2D(grassDetail, p * .085).r;
-      float meadow = .65 * groundVariation(p * .010 + 37.0) + .35 * groundVariation(p * .032);
+      float meadow = .68 * groundVariation(p * .0075 + 37.0) + .32 * groundVariation(p * .018);
       float greening = smoothstep(.18, .82, meadow);
-      // Clean, bright sage-mint minimalist lawn palette.
-      vec3 grassColor = mix(vec3(.56, .74, .59), vec3(.69, .84, .68), greening);
-      grassColor *= .93 + .09 * blades + .05 * meadow;
+      // Smooth, clean architectural-model lawn without noisy grass grain.
+      vec3 grassColor = mix(vec3(.58, .77, .60), vec3(.69, .85, .68), greening);
       float grit = texture2D(asphaltDetail, p * .15).r;
       float concrete = texture2D(concreteDetail, p * .082).r;
       vec3 madeGround = original * mix(1.0, .74 + .40 * concrete, paved);
@@ -136,7 +134,7 @@ function campusSurface(material: THREE.MeshStandardMaterial, textures: SurfaceTe
       for (int i = 0; i < ${rim.length}; i++) {
         boundary = min(boundary, dot(campusRim[i], vec3(p, 1.0)));
       }
-      float blend = smoothstep(2.0, 42.0, boundary + 16.0 * (groundVariation(p * .048) - .5));
+      float blend = smoothstep(2.0, 38.0, boundary + 10.0 * (groundVariation(p * .036) - .5));
       vec3 sand = desertGround(p);
       vec3 bank = mix(sand, grassColor, blend);
       float seam = (1.0 - smoothstep(.15, 2.0, boundary)) * smoothstep(1.24, 1.49, surfacePosition.y);
@@ -170,16 +168,15 @@ function concreteSurface(material: THREE.MeshStandardMaterial, texture: THREE.IU
   });
 }
 
-function plantedSurface(material: THREE.MeshStandardMaterial, texture: THREE.IUniform<THREE.Texture>) {
+function plantedSurface(material: THREE.MeshStandardMaterial) {
+  material.roughness = .88;
+  material.metalness = 0;
   projectSurface(material, {
-    name: "planted-ground",
-    uniforms: { grassDetail: texture },
-    declarations: groundVariation + "uniform sampler2D grassDetail;",
+    name: "planted-ground-smooth",
+    declarations: groundVariation,
     color: /* glsl */ `
-      float tufts = texture2D(grassDetail, surfacePosition.xz * .065).r;
-      float patches = groundVariation(surfacePosition.xz * .048);
-      vec3 cleanLawn = mix(vec3(.58, .75, .60), vec3(.70, .84, .69), patches);
-      diffuseColor.rgb = cleanLawn * (.94 + .09 * tufts);
+      float patches = groundVariation(surfacePosition.xz * .014);
+      diffuseColor.rgb = mix(vec3(.59, .77, .61), vec3(.70, .85, .69), smoothstep(.2, .8, patches));
     `,
   });
 }
@@ -211,6 +208,7 @@ function waterSurface(material: THREE.MeshStandardMaterial, seconds: THREE.IUnif
 }
 
 const vehicles = new Set(["model_3", "model_y", "cybertruck", "semi", "cybercab", "robovan", "roadster"]);
+const aerospace = new Set(["starship", "starship_hls", "falcon_9", "falcon_heavy", "starlink", "starlink_mobile", "starmind"]);
 const carPaints = /^(carpaint|material_2125780326|material_2125780493|semi_pearl_white|semi_trailer_white|robovan brushed pearl body|megapack_white_shell)$/;
 
 function productOf(obj: THREE.Object3D): string | undefined {
@@ -225,51 +223,89 @@ function productOf(obj: THREE.Object3D): string | undefined {
 function tuneFinish(material: THREE.MeshStandardMaterial, product?: string) {
   const name = material.name.toLowerCase();
   const isVehicle = product !== undefined && vehicles.has(product);
+  const isAerospace = product !== undefined && aerospace.has(product);
 
   if (/^(tower weathered gray structural steel|tower galvanized guard rails|rocket brushed stainless shell|rocket dark brushed circumferential joints|cybertruck \| brushed body)$/.test(name)) {
     material.metalness = 1;
-    material.roughness = name.includes("joints") ? .41 : .32;
-    if (name === "tower weathered gray structural steel") material.color.setRGB(.44, .48, .51);
-    if (name === "tower galvanized guard rails") material.color.setRGB(.52, .55, .58);
+    material.roughness = name.includes("joints") ? .34 : name.includes("cybertruck") || name.includes("stainless") ? .20 : .28;
+    material.envMapIntensity = 2.15;
+    if (name === "tower weathered gray structural steel") material.color.setRGB(.46, .50, .54);
+    if (name === "tower galvanized guard rails") material.color.setRGB(.56, .60, .64);
     return;
   }
   if (/^(tower black service truss|tower safety amber|rocket matte dark exterior thermal panels)$/.test(name)) {
     material.metalness = 0;
-    material.roughness = name.includes("thermal") ? .77 : .49;
+    material.roughness = name.includes("thermal") ? .74 : .46;
     return;
   }
   if (isVehicle && /^(tire_?rubber|tire_material|rubber_rough|semi_trailer_tire|cybertruck \| rubber)/.test(name)) {
     material.metalness = 0;
-    material.roughness = Math.max(material.roughness, .82);
+    material.roughness = Math.max(material.roughness, .84);
+    material.envMapIntensity = .55;
     if (material instanceof THREE.MeshPhysicalMaterial) material.clearcoat = 0;
     return;
   }
   if (isVehicle && /(glass|window|windshield|glazing|material_2125773440)/.test(name)) {
-    material.metalness = 0;
-    material.roughness = .12;
-    if (material instanceof THREE.MeshPhysicalMaterial) material.clearcoat = .25;
+    material.metalness = .15;
+    material.roughness = .05;
+    material.envMapIntensity = 2.4;
+    if (material instanceof THREE.MeshPhysicalMaterial) {
+      material.clearcoat = .9;
+      material.clearcoatRoughness = .05;
+    }
     return;
   }
   if (carPaints.test(name) || (product === "cybercab" && name.startsWith("tripo_mat_"))) {
-    material.metalness = 0;
-    material.roughness = product === "cybercab" ? .40 : .33;
+    material.metalness = product === "cybercab" ? .28 : .18;
+    material.roughness = product === "cybercab" ? .24 : .17;
+    material.envMapIntensity = 2.05;
     if (material instanceof THREE.MeshPhysicalMaterial) {
-      material.clearcoat = product === "cybercab" ? .59 : .84;
-      material.clearcoatRoughness = .13;
+      material.clearcoat = product === "cybercab" ? .82 : .96;
+      material.clearcoatRoughness = .06;
     }
     return;
   }
   if (product === "roadster" && name === "model") {
-    material.color.set("#232e38");
-    material.roughness = .31;
+    material.color.set("#1f2b36");
+    material.metalness = .24;
+    material.roughness = .18;
+    material.envMapIntensity = 2.0;
+    if (material instanceof THREE.MeshPhysicalMaterial) {
+      material.clearcoat = .95;
+      material.clearcoatRoughness = .06;
+    }
     return;
   }
   if (/^(dirty_chrome|chrome|semi_trailer_alloy|semi_aero_wheel|tire_rims|robovan polished mid-body strips|spacecraft metallic thermal foil|ai1 gold mli)$/.test(name)) {
     material.metalness = 1;
-    material.roughness = THREE.MathUtils.clamp(material.roughness, .19, .32);
-  } else if (product === "starship" && name === "starship" && material.roughnessMap) {
-    // Keep the hull's packed map, including its darker thermal tiles.
-    material.roughness = .67;
+    material.roughness = THREE.MathUtils.clamp(material.roughness * .75, .14, .24);
+    material.envMapIntensity = 2.2;
+    return;
+  }
+  if (isVehicle) {
+    // Remaining painted trim / body panels on cars keep glossy automotive finish
+    if (!/(interior|seat|dash|matte|frame|chassis|bumper|black_material)/.test(name)) {
+      material.roughness = Math.min(material.roughness, .22);
+      material.metalness = Math.max(material.metalness, .16);
+      material.envMapIntensity = 1.9;
+    }
+    return;
+  }
+  if (isAerospace) {
+    if (product === "starship" && name === "starship" && material.roughnessMap) {
+      // Enhance stainless hull reflections while preserving dark heatshield tiles.
+      material.metalness = Math.max(material.metalness, .78);
+      material.roughness = .48;
+      material.envMapIntensity = 2.1;
+    } else if (/(solar|panel|array|cell|wing|blue)/.test(name)) {
+      material.metalness = Math.max(material.metalness, .58);
+      material.roughness = .14;
+      material.envMapIntensity = 2.25;
+    } else if (!/(thermal|tile|black|matte)/.test(name)) {
+      material.metalness = Math.max(material.metalness, .72);
+      material.roughness = Math.min(material.roughness, .24);
+      material.envMapIntensity = 2.05;
+    }
   }
 }
 
@@ -320,7 +356,7 @@ export function makeLandscape(anisotropy: number) {
           if (name === "Campus surface colors") campusSurface(material, textures);
           else if (/^(Coastal dark green-blue water|Shallow estuary water)/.test(name)) waterSurface(material, seconds);
           else if (/^(Brown-green marsh|Salt marsh foliage|Terafab landscaped site|Gigafactory roof garden)/.test(name)) {
-            plantedSurface(material, textures.grassDetail);
+            plantedSurface(material);
           } else if (/^(Colossus TPO weathered roof|Colossus eggshell wall|Colossus warm-gray tilt-up|Colossus and Gigafactory gray concrete|Gigafactory mid-gray \| Concrete|Cast concrete|Launch platform gray concrete|Roof walkway|Roof identification panels|Terafab gray tilt-up|Terafab gray site gravel)/.test(name)) {
             concreteSurface(material, textures.concreteDetail, false);
           } else if (/^(Terafab pale gray alloy roof|Colossus aged rooftop sheet aluminum|Roof trim)/.test(name)) {
@@ -341,12 +377,12 @@ export function makeLandscape(anisotropy: number) {
 }
 
 export function outdoorSky(night: boolean, sun: THREE.Vector3) {
-  const width = 256, height = 128;
+  const width = 512, height = 256;
   const values = new Uint16Array(width * height * 4);
-  const horizon = new THREE.Color(night ? "#253953" : "#d0dbe5");
-  const zenith = new THREE.Color(night ? "#071225" : "#7a95b1");
-  const ground = new THREE.Color(night ? "#151d29" : "#71787f");
-  const sunColor = new THREE.Color(night ? "#86a9ff" : "#fff7e8");
+  const horizon = new THREE.Color(night ? "#253953" : "#eef6fe");
+  const zenith = new THREE.Color(night ? "#061022" : "#5e9ee2");
+  const ground = new THREE.Color(night ? "#151d29" : "#dce3ec");
+  const sunColor = new THREE.Color(night ? "#8bb0ff" : "#fff9ec");
   const color = new THREE.Color();
   const azimuth = Math.atan2(sun.z, sun.x);
   const columns = Array.from({ length: width }, (_, x) => {
@@ -361,19 +397,22 @@ export function outdoorSky(night: boolean, sun: THREE.Vector3) {
   for (let y = 0; y < height; y++) {
     const angle = ((y + .5) / height - .5) * Math.PI;
     const elevation = Math.sin(angle), radius = Math.cos(angle);
-    color.copy(horizon).lerp(elevation > 0 ? zenith : ground, 1 - Math.exp(-3.3 * Math.abs(elevation)));
-    // Two finite light strips give polished surfaces highlights and a darker reflection between them.
-    const key = Math.exp(-Math.pow((angle - .43) * 8.2, 2)) * (night ? .34 : 1.32);
-    const rim = Math.exp(-Math.pow((angle - .27) * 11.0, 2)) * (night ? .27 : .91);
+    color.copy(horizon).lerp(elevation > 0 ? zenith : ground, 1 - Math.exp(-3.1 * Math.abs(elevation)));
+    // High-contrast studio/daylight sky reflection strips for metallic cars, rockets & satellites.
+    const key = Math.exp(-Math.pow((angle - .46) * 7.6, 2)) * (night ? .38 : 1.58);
+    const rim = Math.exp(-Math.pow((angle - .26) * 10.5, 2)) * (night ? .30 : 1.05);
     for (let x = 0; x < width; x++) {
       const column = columns[x];
       const sunAngle = radius * column.sun + elevation * sun.y - 1;
-      const glare = Math.exp(sunAngle * 108) * (night ? .25 : 2.65);
-      const warm = key * column.key + glare;
+      // Bright distant solar disc + crisp inner corona + clear atmospheric halo
+      const disc = night ? 0 : Math.exp(sunAngle * 1400) * 16.0;
+      const corona = Math.exp(sunAngle * 140) * (night ? .35 : 3.8);
+      const halo = Math.exp(sunAngle * 18) * (night ? .08 : .42);
+      const warm = key * column.key + disc + corona + halo;
       const cool = rim * column.rim;
       const i = (y * width + x) * 4;
-      values[i] = THREE.DataUtils.toHalfFloat(color.r + sunColor.r * warm + .69 * cool);
-      values[i + 1] = THREE.DataUtils.toHalfFloat(color.g + sunColor.g * warm + .88 * cool);
+      values[i] = THREE.DataUtils.toHalfFloat(color.r + sunColor.r * warm + .72 * cool);
+      values[i + 1] = THREE.DataUtils.toHalfFloat(color.g + sunColor.g * warm + .90 * cool);
       values[i + 2] = THREE.DataUtils.toHalfFloat(color.b + sunColor.b * warm + cool);
       values[i + 3] = THREE.DataUtils.toHalfFloat(1);
     }
@@ -384,4 +423,40 @@ export function outdoorSky(night: boolean, sun: THREE.Vector3) {
   texture.minFilter = texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
   return { texture, horizon };
+}
+
+export function makeSunBeacon(position: THREE.Vector3) {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  grad.addColorStop(0.0, "rgba(255, 254, 248, 1.0)");
+  grad.addColorStop(0.11, "rgba(255, 248, 224, 0.96)");
+  grad.addColorStop(0.28, "rgba(255, 236, 186, 0.48)");
+  grad.addColorStop(0.58, "rgba(218, 238, 255, 0.14)");
+  grad.addColorStop(1.0, "rgba(218, 238, 255, 0.0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.SpriteMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+  });
+  const sprite = new THREE.Sprite(material);
+  sprite.name = "Distant solar glow";
+  sprite.position.copy(position);
+  sprite.scale.set(2200, 2200, 1);
+  sprite.frustumCulled = false;
+  return {
+    sprite,
+    dispose() {
+      texture.dispose();
+      material.dispose();
+    },
+  };
 }
