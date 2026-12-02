@@ -2,6 +2,12 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-12-02 · 接入科幻引力核心加载页与官方开源可变字体
+
+- **科幻引力核心加载页**：新增 `web/app/loading-screen.tsx` 并接入 `web/app/world-map.tsx`，替换原有文字加载条。中央为 3D 经纬线自转能量球体、24 条中心放射光线与双层反向引力环；随 `campus.glb` 真实下载与解析进度，Tesla、SpaceX、xAI、Neuralink、Boring、X 六大公司矢量徽标沿螺旋轨迹依次旋入球心并触发品牌色脉冲波，100% 就绪后柔焦放大平滑退场并卸载 DOM，支持白天/夜间双主题与 `prefers-reduced-motion`。
+- **共享官方开源字体**：从本机共享库 `/Users/mingd1n/.local/share/official-tech-fonts/` 引入三套 SIL OFL 1.1 可变 WOFF2 字体至 `web/public/fonts/`（保留许可证于 `web/public/fonts/licenses/`，总计 596 KB，并补录署名至 `web/app/credits/page.tsx`）：`Mozilla Headline` 用于 `ELONOMY` 宽体字标，`Monaspace Krypton` 用于百分比遥测数字与快捷键，`Geist` 用于界面西文排版；在 `web/app/layout.tsx` 预加载核心字体。
+- **验证**：`npm run typecheck` 通过；本地 `http://127.0.0.1:5173/` 浏览器实测抓拍加载初始（00%）、中途（85%，含 Logo 螺旋汇入）与就绪退场卸载全过程，三套字体渲染生效且零控制台错误。
+
 ## 2026-12-02 · 配置轻量创作技能
 
 - 全局安装创意资源索引 `creative-resource-library`。视觉方向用 frontend-design，UX 问题按需查询 UI/UX Pro Max，动效用 Emil 的 animate，验收沿用 Playwright，动效专项使用 review-animations。

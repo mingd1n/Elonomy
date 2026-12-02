@@ -7,5 +7,11 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="zh-Hans"><body>{children}</body></html>;
+  return <html lang="zh-Hans">
+    <head>
+      <link rel="preload" href="/fonts/MozillaHeadline[wdth,wght].woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link rel="preload" href="/fonts/Geist[wght].woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+    </head>
+    <body>{children}</body>
+  </html>;
 }

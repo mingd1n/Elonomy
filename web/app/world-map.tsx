@@ -6,9 +6,10 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { byId, catalog, catalogProductId, groups, starbaseSites, type Group } from "../lib/catalog";
-import { Box, LoaderCircle } from "lucide-react";
+import { Box } from "lucide-react";
 import { makeLandscape, outdoorSky } from "./landscape";
 import { makeFlightDemo } from "./flight-demo";
+import { LoadingScreen } from "./loading-screen";
 
 type Theme = "day" | "night";
 type CameraSpec = { position: [number, number, number]; target: [number, number, number]; verticalFov: number; cameraAspect: number };
@@ -569,7 +570,7 @@ export const WorldMap = forwardRef<MapControls, Props>(function WorldMap(props, 
   return <div className="world-map" data-phase={phase}>
     {phase!=="ready" && <div className="map-poster" data-theme={props.theme} aria-hidden="true" />}
     <div ref={mount} className="canvas-mount" />
-    {phase==="loading" && <span className="map-status" role="status"><LoaderCircle className="loading" size={16}/> 正在加载 3D 地图{percent>0 ? ` · ${percent}%` : ""}</span>}
+    <LoadingScreen phase={phase} percent={percent} theme={props.theme} />
     {phase==="fallback" && <span className="map-status" role="status"><Box size={16}/> 3D 暂不可用，可从展品目录查看动态</span>}
     <div ref={markerLayer} className="map-markers" aria-label="地图上的展品">
       {labels.map(id => <button key={id} ref={button=>{

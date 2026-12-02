@@ -22,6 +22,13 @@ export default function Credits() {
     <ul>{surfaces.map(({ asset, slug, author })=><li key={slug}>
       <a href={`https://polyhaven.com/a/${slug}`} rel="noreferrer" target="_blank">{asset}</a> · {author}
     </li>)}</ul>
+    <h2>开源字体</h2>
+    <p>界面西文、品牌字标与遥测数字使用本地官方开源可变字体（SIL Open Font License 1.1），许可证原文保留在 <code>public/fonts/licenses/</code>：</p>
+    <ul>
+      <li><a href="https://vercel.com/font" rel="noreferrer" target="_blank">Geist</a> · Vercel · SIL OFL 1.1</li>
+      <li><a href="https://github.com/mozilla/mozilla-headline-type" rel="noreferrer" target="_blank">Mozilla Headline</a> · Mozilla · SIL OFL 1.1</li>
+      <li><a href="https://monaspace.githubnext.com/" rel="noreferrer" target="_blank">Monaspace Krypton</a> · GitHub Next · SIL OFL 1.1</li>
+    </ul>
     <h2>动态来源</h2>
     <p>动态卡片标明发布方、公开链接和可用日期。网站定期读取 Teslarati、Drive Tesla 和 Neuralink 的公开页面，并通过 X 的公开嵌入接口核对已登记的 Tesla 官方帖。数字展品的进展以卡片来源为准。</p>
   </main>;
