@@ -2,6 +2,12 @@
 
 最新记录放在最上面。一个可独立复核的步骤对应一条记录，并和该步骤的变更进入同一个 Git 提交。GitHub 远程配置完成后，从分支历史可追溯每条记录。
 
+## 2026-12-02 · 配置轻量创作技能
+
+- 全局安装创意资源索引 `creative-resource-library`。视觉方向用 frontend-design，UX 问题按需查询 UI/UX Pro Max，动效用 Emil 的 animate，验收沿用 Playwright，动效专项使用 review-animations。
+- 来源版本为 Anthropic Skills `6e83444`（仅 frontend-design，Apache 2.0）、UI/UX Pro Max `a242a3e`（MIT，仅查询代码和 CSV）、Emil Skills `cdc447a`（MIT，仅两个动效技能）。保留许可证，把 UI/UX Pro Max 的触发范围收窄为按需查询。
+- 核对全局文件和 Playwright 连接。UX 查询和设计系统查询通过。沿用共享字体库及官方文档查询，暂缓重复的设计套件与 MCP。未引入项目运行依赖或下载素材。
+
 ## 2026-12-01 · 清理本机路径并推送至 GitHub 公开仓库
 
 - 推送前完成隐私与体积扫描：确认无密钥/Token/凭据泄露，最大跟踪文件为 `web/public/scene/campus.glb`（19.82 MB）。
